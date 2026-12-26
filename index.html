@@ -166,6 +166,20 @@
     .sun-rays { transform-origin: 50px 50px; animation: spinRay 18s linear infinite; }
     .mic-recording { animation: pulseRing 1.3s ease-out infinite; }
     .dot-pulse { animation: dotPulse 1.5s ease-in-out infinite; }
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+    .typing-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #0284C7;
+      animation: typingBounce 1.15s ease-in-out infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; background: #F59E0B; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; background: #10B981; }
     .wave-bar { width: 5px; border-radius: 999px; background: #F43F5E; animation: waveBar 0.7s ease-in-out infinite; }
     .wave-bar:nth-child(2) { animation-delay: 0.12s; background: #F59E0B; }
     .wave-bar:nth-child(3) { animation-delay: 0.24s; background: #0EA5E9; }
@@ -342,10 +356,14 @@
               <span id="chatTargetText"></span>
               <button id="clearChatTargetBtn" type="button" class="text-indigo-600 hover:text-rose-600 font-extrabold">✕</button>
             </span>
-            <span id="chatModeBadge" class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold">🤖 Sunny Thông Minh</span>
+            <button id="chatModeBadge" type="button" class="btn-bubbly px-2.5 py-1 rounded-full bg-sky-50 border border-sky-300 text-sky-900 text-[11px] font-extrabold flex items-center gap-1.5" title="Chạm để kiểm tra kết nối AI trực tuyến">
+              <span id="chatModeDot" class="w-2.5 h-2.5 rounded-full bg-sky-500 dot-pulse shrink-0"></span>
+              <span id="chatModeText">Sẵn sàng AI Trực tuyến</span>
+            </button>
             <span id="chatDailyPill" class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-extrabold">🎯 0/10 câu</span>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="toggleWebSearchBtn" type="button" class="btn-bubbly px-2.5 py-1 rounded-xl bg-white border border-sky-300 text-sky-900 text-[11px] font-extrabold" title="Bật để Sunny tra cứu kiến thức thực tế mới nhất trên Internet">🌐 Web: Tắt</button>
             <button id="toggleHintBtn" type="button" class="btn-bubbly px-2.5 py-1 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold">🇻🇳 Gợi ý: Bật</button>
             <button id="resetChatBtn" type="button" class="btn-bubbly px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-extrabold">🔄 Mới</button>
           </div>
@@ -355,6 +373,15 @@
         <div class="px-3 sm:px-4 py-1.5 bg-sky-50/70 border-b border-sky-100 shrink-0">
           <div class="h-2.5 w-full bg-white rounded-full overflow-hidden border border-sky-200">
             <div id="chatDailyBar" class="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Online/Offline Connection Notice Strip -->
+        <div id="chatOfflineNotice" class="hidden px-3 sm:px-4 py-2 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-amber-950 shrink-0">
+          <span id="chatOfflineNoticeText" class="leading-snug"></span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="noticeRetryAiBtn" type="button" class="btn-bubbly px-2.5 py-1 rounded-xl bg-white border border-amber-300 text-amber-900 text-[11px] font-extrabold">🔄 Thử lại</button>
+            <button id="noticeOpenKeyBtn" type="button" class="hidden btn-bubbly px-2.5 py-1 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold">🔑 Cài API Key</button>
           </div>
         </div>
 
@@ -696,9 +723,13 @@
 
         <!-- Gemini API Key -->
         <div class="p-3 rounded-2xl bg-indigo-50 border-2 border-indigo-200 space-y-2">
-          <h4 class="text-xs font-extrabold text-indigo-950">🤖 Gemini API Key (Không bắt buộc)</h4>
-          <p class="text-[11px] font-bold text-indigo-800">Không có key, Sunny vẫn trò chuyện ngoại tuyến thông minh và học đủ 1.000 từ! Nhập key để mở rộng hội thoại AI không giới hạn và tạo thêm câu chuyện cho từng từ.</p>
-          <input id="apiKeyInput" type="password" placeholder="Dán Gemini API Key (lưu tại trình duyệt)..." class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-xs font-bold" />
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h4 class="text-xs font-extrabold text-indigo-950">🤖 Kết nối Gemini AI Trực tuyến</h4>
+            <button id="settingsTestAiBtn" type="button" class="btn-bubbly px-2.5 py-1 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold">🔌 Kiểm tra AI</button>
+          </div>
+          <p class="text-[11px] font-bold text-indigo-800">Khi có Internet trong cửa sổ xem trước, Chatbot <b>tự động trò chuyện trực tuyến với Gemini AI</b> (không cần nhập key). Nếu bạn tải tệp HTML về chạy riêng mà cần cấp quyền trực tiếp, có thể dán Gemini API Key bên dưới. Khi mất mạng, Sunny tự chuyển về chế độ ngoại tuyến thông minh.</p>
+          <input id="apiKeyInput" type="password" placeholder="Tùy chọn: Dán Gemini API Key (để trống nếu dùng tự động)..." class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-xs font-bold" />
+          <div id="settingsAiStatusText" class="text-[11px] font-extrabold text-indigo-900"></div>
         </div>
 
         <!-- Voice Diagnostics -->
@@ -2237,7 +2268,12 @@
       quizAnswered: false,
       // Chat state
       chatTargetWordId: null,
-      chatHistory: [],
+      chatHistory: [], // Multi-turn context sent to Gemini API
+      isOnline: navigator.onLine !== false,
+      onlineAiStatus: navigator.onLine !== false ? "ready" : "offline", // ready | checking | connected | fallback | offline
+      webSearchEnabled: false,
+      lastAiError: "",
+      aiReplyPending: false,
       // Multi-learner / current active learner mirror
       learners: [makeDefaultLearner()],
       activeLearnerId: "",
@@ -2707,40 +2743,61 @@
     }
 
     async function speakWithGeminiTts(text) {
+      if (!state.isOnline) return false;
       const apiKey = state.apiKey.trim();
-      if (!apiKey) return false;
-      try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Say clearly and cheerfully for a child: ${text}` }] }],
-            generationConfig: {
-              responseModalities: ["AUDIO"],
-              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const payload = {
+        contents: [{ parts: [{ text: `Say clearly and cheerfully for a child: ${text}` }] }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
+        },
+        model: "gemini-2.5-flash-preview-tts"
+      };
+      const delays = [1000, 2000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404) return false;
+          if (!res.ok) {
+            if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
             }
-          })
-        });
-        if (!res.ok) return false;
-        const data = await res.json();
-        const part = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-        if (!part?.data || !part?.mimeType?.startsWith("audio/")) return false;
-        const rateMatch = part.mimeType.match(/rate=(\d+)/);
-        const sr = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-        const bin = atob(part.data);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        const wavUrl = URL.createObjectURL(pcmToWavBlob(new Int16Array(bytes.buffer), sr));
-        const el = document.getElementById("sharedAudioEl");
-        if (!el) return false;
-        return await new Promise(resolve => {
-          el.src = wavUrl;
-          el.onended = () => { URL.revokeObjectURL(wavUrl); resolve(true); };
-          el.onerror = () => { URL.revokeObjectURL(wavUrl); resolve(false); };
-          el.play().catch(() => { URL.revokeObjectURL(wavUrl); resolve(false); });
-        });
-      } catch { return false; }
+            return false;
+          }
+          const data = await res.json();
+          const part = data?.candidates?.[0]?.content?.parts?.[0];
+          const audioData = part?.inlineData?.data;
+          const mimeType = part?.inlineData?.mimeType;
+          if (!audioData || !mimeType || !mimeType.startsWith("audio/")) return false;
+          const rateMatch = mimeType.match(/rate=(\d+)/);
+          const sr = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+          const bin = atob(audioData);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const wavUrl = URL.createObjectURL(pcmToWavBlob(new Int16Array(bytes.buffer), sr));
+          const el = document.getElementById("sharedAudioEl");
+          if (!el) return false;
+          return await new Promise(resolve => {
+            el.src = wavUrl;
+            el.onended = () => { URL.revokeObjectURL(wavUrl); resolve(true); };
+            el.onerror = () => { URL.revokeObjectURL(wavUrl); resolve(false); };
+            el.play().catch(() => { URL.revokeObjectURL(wavUrl); resolve(false); });
+          });
+        } catch {
+          if (attempt < delays.length && navigator.onLine) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          return false;
+        }
+      }
+      return false;
     }
 
     function speakOnce(text, rate = null) {
@@ -2750,7 +2807,7 @@
         unlockMobileAudio();
         setMascotState("talking");
 
-        if (state.useGeminiTts && state.apiKey.trim()) {
+        if (state.useGeminiTts && state.isOnline) {
           const ok = await speakWithGeminiTts(clean);
           if (ok) { setMascotState("idle"); return resolve(); }
         }
@@ -3041,7 +3098,12 @@
       const secure = window.isSecureContext || /^(localhost|127\.0\.0\.1)$/i.test(location.hostname);
       const ua = navigator.userAgent || "";
       const isInApp = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|TikTok|Line\//i.test(ua);
+      const aiLabel = !state.isOnline ? "⚠️ Đang mất mạng (Offline)" :
+                      state.onlineAiStatus === "connected" ? "✅ Gemini AI Trực tuyến đang hoạt động" :
+                      state.onlineAiStatus === "fallback" ? "🟡 Chế độ dự phòng (kiểm tra mạng/API Key)" :
+                      "🌐 Có Internet — sẵn sàng Gemini AI";
       box.innerHTML = `
+        <div>• Internet &amp; Chatbot AI: <b>${aiLabel}</b></div>
         <div>• Kết nối an toàn (HTTPS): <b>${secure ? "✅ Có" : "⚠️ Không (Mic có thể bị chặn)"}</b></div>
         <div>• Trình duyệt nội bộ (Zalo/FB): <b>${isInApp ? "⚠️ Có — nên mở Safari/Chrome" : "✅ Không"}</b></div>
         <div>• Đọc tiếng Anh (Loa/TTS): <b>${hasTTS ? `✅ Hỗ trợ (${_voices.length} giọng EN)` : "❌ Chưa hỗ trợ"}</b></div>
@@ -3051,8 +3113,140 @@
     }
 
     // =====================================================
-    // 9. GEMINI AI + SMART PERSONALIZED OFFLINE CHAT ENGINE
+    // 9. GEMINI AI (ONLINE + MULTI-TURN + WEB GROUNDING) & OFFLINE FALLBACK
     // =====================================================
+    function sanitizeExternalUrl(url) {
+      try {
+        const u = new URL(String(url || ""));
+        return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function updateOnlineUi() {
+      state.isOnline = navigator.onLine !== false;
+      if (!state.isOnline) {
+        state.onlineAiStatus = "offline";
+      } else if (state.onlineAiStatus === "offline") {
+        state.onlineAiStatus = "ready";
+      }
+
+      const badge = document.getElementById("chatModeBadge");
+      const dot = document.getElementById("chatModeDot");
+      const txt = document.getElementById("chatModeText");
+      const notice = document.getElementById("chatOfflineNotice");
+      const noticeTxt = document.getElementById("chatOfflineNoticeText");
+      const retryBtn = document.getElementById("noticeRetryAiBtn");
+      const keyBtn = document.getElementById("noticeOpenKeyBtn");
+      const webBtn = document.getElementById("toggleWebSearchBtn");
+      const chatInput = document.getElementById("chatInput");
+      const settingsAiText = document.getElementById("settingsAiStatusText");
+
+      if (badge && dot && txt) {
+        if (!state.isOnline || state.onlineAiStatus === "offline") {
+          badge.className = "btn-bubbly px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-extrabold flex items-center gap-1.5";
+          dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0";
+          txt.textContent = "Offline (Dự phòng)";
+        } else if (state.onlineAiStatus === "checking") {
+          badge.className = "btn-bubbly px-2.5 py-1 rounded-full bg-sky-100 border border-sky-300 text-sky-900 text-[11px] font-extrabold flex items-center gap-1.5";
+          dot.className = "w-2.5 h-2.5 rounded-full bg-sky-500 dot-pulse shrink-0";
+          txt.textContent = "Đang kết nối AI...";
+        } else if (state.onlineAiStatus === "connected") {
+          badge.className = "btn-bubbly px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-900 text-[11px] font-extrabold flex items-center gap-1.5";
+          dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 dot-pulse shrink-0";
+          txt.textContent = state.webSearchEnabled ? "AI Trực tuyến + Web" : "Gemini AI Trực tuyến";
+        } else if (state.onlineAiStatus === "fallback") {
+          badge.className = "btn-bubbly px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold flex items-center gap-1.5";
+          dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0";
+          txt.textContent = "Tạm dùng Offline";
+        } else {
+          badge.className = "btn-bubbly px-2.5 py-1 rounded-full bg-sky-50 border border-sky-300 text-sky-900 text-[11px] font-extrabold flex items-center gap-1.5";
+          dot.className = "w-2.5 h-2.5 rounded-full bg-sky-500 dot-pulse shrink-0";
+          txt.textContent = "Sẵn sàng AI Trực tuyến";
+        }
+      }
+
+      if (webBtn) {
+        if (!state.isOnline) {
+          webBtn.className = "px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 text-[11px] font-extrabold cursor-not-allowed";
+          webBtn.textContent = "🌐 Web: Tắt";
+        } else if (state.webSearchEnabled) {
+          webBtn.className = "btn-bubbly px-2.5 py-1 rounded-xl bg-sky-500 border border-sky-600 text-white text-[11px] font-extrabold shadow-sm";
+          webBtn.textContent = "🌐 Web: Bật";
+        } else {
+          webBtn.className = "btn-bubbly px-2.5 py-1 rounded-xl bg-white border border-sky-300 text-sky-900 text-[11px] font-extrabold";
+          webBtn.textContent = "🌐 Web: Tắt";
+        }
+      }
+
+      if (chatInput) {
+        chatInput.placeholder = (state.isOnline && state.webSearchEnabled)
+          ? "Hỏi Sunny bất kỳ kiến thức mới nào trên Internet..."
+          : "Nói hoặc gõ tiếng Anh cho Sunny nhé...";
+      }
+
+      if (notice && noticeTxt && retryBtn && keyBtn) {
+        if (!state.isOnline || state.onlineAiStatus === "offline") {
+          notice.classList.remove("hidden");
+          noticeTxt.textContent = "📡 Đang mất kết nối Internet — Sunny tạm dùng bộ nhớ ngoại tuyến thông minh và sẽ tự kết nối AI khi có mạng lại.";
+          retryBtn.classList.remove("hidden");
+          keyBtn.classList.add("hidden");
+        } else if (state.onlineAiStatus === "fallback") {
+          notice.classList.remove("hidden");
+          if (state.lastAiError === "auth") {
+            noticeTxt.textContent = "🔑 Chưa xác thực được Gemini AI trực tuyến (nếu đang chạy tệp HTML ngoài cửa sổ xem trước, hãy nhập Gemini API Key). Sunny tạm trả lời ngoại tuyến.";
+            keyBtn.classList.remove("hidden");
+          } else {
+            noticeTxt.textContent = "⚠️ Kết nối AI trực tuyến tạm gián đoạn — Sunny tạm trả lời bằng bộ nhớ ngoại tuyến thông minh.";
+            keyBtn.classList.add("hidden");
+          }
+          retryBtn.classList.remove("hidden");
+        } else {
+          notice.classList.add("hidden");
+        }
+      }
+
+      if (settingsAiText) {
+        settingsAiText.textContent = !state.isOnline
+          ? "🔴 Trạng thái: Không có mạng Internet"
+          : state.onlineAiStatus === "connected"
+            ? "🟢 Trạng thái: Đã kết nối Gemini AI trực tuyến thành công!"
+            : state.onlineAiStatus === "checking"
+              ? "🔄 Trạng thái: Đang kiểm tra kết nối..."
+              : state.onlineAiStatus === "fallback"
+                ? (state.lastAiError === "auth" ? "🔑 Trạng thái: Cần API Key hợp lệ khi chạy ngoài môi trường xem trước" : "🟡 Trạng thái: Chưa kết nối được máy chủ AI")
+                : "🌐 Trạng thái: Có mạng — sẽ tự gọi Gemini AI khi bé nhắn tin";
+      }
+    }
+
+    function buildChatSystemInstruction() {
+      const l = getActiveLearner();
+      const st = TUTOR_STYLES[l.tutorStyle] || TUTOR_STYLES.fun;
+      const targetWord = state.chatTargetWordId ? VOCAB_BY_ID[state.chatTargetWordId] : null;
+      const ageGuide = l.age === "3-5"
+        ? "Use 1 ultra-short, playful sentence (4-8 simple words) with happy words."
+        : l.age === "9-12"
+          ? "Use 2 natural everyday English sentences and end with a fun question."
+          : "Use 1-2 short, clear everyday English sentences (6-13 words) and end with a simple question.";
+      const viGuide = l.hintLevel === "low"
+        ? "Keep Vietnamese translation very brief (only key meaning/hint)."
+        : l.hintLevel === "medium"
+          ? "Give a short natural Vietnamese translation."
+          : "Give a full, warm, easy-to-understand Vietnamese translation for kids and parents.";
+      return `You are Sunny, a cheerful, patient, child-safe AI English conversation tutor for a Vietnamese child named "${l.name}", age ${l.age}, level ${l.level}.
+Persona style: ${st.tone}. Child's hobbies: ${l.hobbies || "playing and learning"}. Favorite topic: ${(THEME_MAP[l.favTopic] || THEMES[0]).name}.
+Rules:
+1. ${ageGuide}
+2. ${viGuide}
+3. Remember what the child said in earlier turns and respond naturally to their conversation.
+4. If the child makes a clear English grammar/wording mistake, put a gentle encouraging correction inside "correction" (e.g., "I went to school!"). Otherwise leave "correction" as "".
+5. Provide 1 helpful daily vocabulary item in "newWord" (format: "word — nghĩa tiếng Việt") or "".
+6. Provide exactly 3 short, easy-to-speak English answers in "quickReplies" so shy kids can tap to reply.
+7. Stay 100% kid-safe, warm, and encouraging.
+${targetWord ? `8. Gently focus the conversation around practicing the target daily word/phrase: "${targetWord.en}" (${targetWord.vi}).` : ""}`;
+    }
+
     function buildPersonalizedGreeting() {
       const l = getActiveLearner();
       const style = TUTOR_STYLES[l.tutorStyle] || TUTOR_STYLES.fun;
@@ -3064,25 +3258,35 @@
           english: `Hi ${l.name}! ${style.prefix} Today let's practice "${targetWord.en}"! Can you say: "${s0.en}"`,
           vietnamese: `Chào ${l.name}! Hôm nay mình cùng tập nói từ "${targetWord.en}" (${targetWord.vi}) nhé! Bé hãy đọc theo câu: "${s0.vi}"`,
           praise: "",
+          correction: "",
           newWord: `${targetWord.en} — ${targetWord.vi}`,
-          quickReplies: [s0.en, `I like ${targetWord.en}!`, "Read it slowly please!"]
+          quickReplies: [s0.en, `I like ${targetWord.en}!`, "Read it slowly please!"],
+          sourceMode: "intro"
         };
       }
       return {
         english: `Hello ${l.name}! ${style.prefix} I am Sunny! Today shall we talk about ${topic.name.toLowerCase()} or ${l.hobbies || "fun games"}?`,
         vietnamese: `Chào ${l.name}! Mình là Sunny đây! Hôm nay mình cùng trò chuyện về "${topic.name}" hoặc sở thích "${l.hobbies || "vui chơi"}" nhé!`,
         praise: "",
+        correction: "",
         newWord: "",
-        quickReplies: ["Hello Sunny! I'm happy!", `Let's talk about ${topic.short.toLowerCase()}!`, "Let's learn a new word!"]
+        quickReplies: ["Hello Sunny! I'm happy!", `Let's talk about ${topic.short.toLowerCase()}!`, "Let's learn a new word!"],
+        sourceMode: "intro"
       };
     }
 
-    async function callGeminiJSON(promptText, systemInstruction = "") {
-      const key = state.apiKey.trim();
-      if (!key) return null;
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(key)}`;
+    async function callGeminiChatJSON(contentsArr, systemInstruction = "") {
+      if (navigator.onLine === false) {
+        state.isOnline = false;
+        state.onlineAiStatus = "offline";
+        state.lastAiError = "offline";
+        updateOnlineUi();
+        return { ok: false, reason: "offline" };
+      }
+      const apiKey = state.apiKey.trim();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
       const payload = {
-        contents: [{ parts: [{ text: promptText }] }],
+        contents: contentsArr,
         generationConfig: {
           responseMimeType: "application/json",
           responseSchema: {
@@ -3091,6 +3295,7 @@
               english: { type: "STRING" },
               vietnamese: { type: "STRING" },
               praise: { type: "STRING" },
+              correction: { type: "STRING" },
               newWord: { type: "STRING" },
               quickReplies: { type: "ARRAY", items: { type: "STRING" } }
             },
@@ -3100,25 +3305,227 @@
       };
       if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
 
-      // Exponential backoff (1s, 2s, 4s)
+      // Exponential backoff (1s, 2s, 4s) for transient throttling/server issues
       const delays = [1000, 2000, 4000];
       for (let attempt = 0; attempt <= delays.length; attempt++) {
         try {
-          const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          const res = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
           if (res.ok) {
-            const data = await res.json();
-            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (raw) return JSON.parse(raw);
+            const result = await res.json();
+            const raw = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              state.isOnline = true;
+              state.onlineAiStatus = "connected";
+              state.lastAiError = "";
+              updateOnlineUi();
+              return { ok: true, data: parsed };
+            }
+            return { ok: false, reason: "empty" };
           }
-          if (res.status === 429 || res.status >= 500) {
-            if (attempt < delays.length) { await new Promise(r => setTimeout(r, delays[attempt])); continue; }
+          if (res.status === 400 || res.status === 401 || res.status === 403) {
+            state.onlineAiStatus = "fallback";
+            state.lastAiError = "auth";
+            updateOnlineUi();
+            return { ok: false, reason: "auth", status: res.status };
           }
-          break;
+          if (res.status === 404) {
+            state.onlineAiStatus = "fallback";
+            state.lastAiError = "server";
+            updateOnlineUi();
+            return { ok: false, reason: "server", status: res.status };
+          }
+          if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          state.onlineAiStatus = "fallback";
+          state.lastAiError = "server";
+          updateOnlineUi();
+          return { ok: false, reason: "server", status: res.status };
         } catch {
-          if (attempt < delays.length) await new Promise(r => setTimeout(r, delays[attempt]));
+          if (navigator.onLine === false) {
+            state.isOnline = false;
+            state.onlineAiStatus = "offline";
+            state.lastAiError = "offline";
+            updateOnlineUi();
+            return { ok: false, reason: "offline" };
+          }
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          state.onlineAiStatus = "fallback";
+          state.lastAiError = "network";
+          updateOnlineUi();
+          return { ok: false, reason: "network" };
         }
       }
-      return null;
+      return { ok: false, reason: "network" };
+    }
+
+    async function callGeminiJSON(promptText, systemInstruction = "") {
+      const res = await callGeminiChatJSON([{ role: "user", parts: [{ text: promptText }] }], systemInstruction);
+      return res.ok ? res.data : null;
+    }
+
+    async function callGeminiGrounded(userText) {
+      if (navigator.onLine === false) {
+        state.isOnline = false;
+        state.onlineAiStatus = "offline";
+        state.lastAiError = "offline";
+        updateOnlineUi();
+        return { ok: false, reason: "offline" };
+      }
+      const l = getActiveLearner();
+      const apiKey = state.apiKey.trim();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const recentCtx = state.chatHistory.slice(-4, -1).map(m => `${m.role === "user" ? "Child" : "Sunny"}: ${m.parts[0].text}`).join("\n");
+      const systemInstruction = `You are Sunny, a friendly, safe, cheerful English buddy for a Vietnamese child named "${l.name}" (age ${l.age}, level ${l.level}).
+Use Google Search to provide accurate, up-to-date, kid-safe answers.
+Output strictly in this plain text format (no markdown bold or asterisks):
+EN: <1-2 simple cheerful English sentences answering the question>
+VI: <friendly Vietnamese translation/explanation>
+PRAISE: <short warm praise in Vietnamese>
+REPLIES: <3 short English follow-up replies separated by | >`;
+      const queryText = recentCtx ? `Recent chat:\n${recentCtx}\n\nChild asks: ${userText}` : `Child asks: ${userText}`;
+      const payload = {
+        contents: [{ role: "user", parts: [{ text: queryText }] }],
+        tools: [{ "google_search": {} }],
+        systemInstruction: { parts: [{ text: systemInstruction }] }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const result = await res.json();
+            const candidate = result?.candidates?.[0];
+            const raw = candidate?.content?.parts?.[0]?.text || "";
+            if (!raw.trim()) return { ok: false, reason: "empty" };
+
+            // Parse structured plain-text fields gracefully
+            const clean = raw.replace(/\*\*/g, "").trim();
+            const enMatch = clean.match(/(?:^|\n)EN:\s*([\s\S]*?)(?=\n(?:VI|PRAISE|REPLIES):|$)/i);
+            const viMatch = clean.match(/(?:^|\n)VI:\s*([\s\S]*?)(?=\n(?:PRAISE|REPLIES):|$)/i);
+            const prMatch = clean.match(/(?:^|\n)PRAISE:\s*([\s\S]*?)(?=\nREPLIES:|$)/i);
+            const rpMatch = clean.match(/(?:^|\n)REPLIES:\s*([\s\S]*)$/i);
+
+            const english = enMatch ? enMatch[1].trim() : clean;
+            const vietnamese = viMatch ? viMatch[1].trim() : "Thông tin mới nhất Sunny vừa tra cứu trên Internet cho bé!";
+            const praise = prMatch ? prMatch[1].trim() : "🌐 Câu hỏi khám phá rất hay!";
+            const quickReplies = rpMatch
+              ? rpMatch[1].split("|").map(s => s.trim()).filter(Boolean).slice(0, 3)
+              : ["Tell me more!", "That is cool!", "Let's learn a new word!"];
+
+            // Extract grounding citations
+            const seenUri = new Set();
+            let sources = [];
+            const gm = candidate?.groundingMetadata;
+            const rawSources = [];
+            if (gm?.groundingAttributions) {
+              gm.groundingAttributions.forEach(a => rawSources.push({ uri: a.web?.uri, title: a.web?.title }));
+            }
+            if (!rawSources.length && gm?.groundingChunks) {
+              gm.groundingChunks.forEach(c => rawSources.push({ uri: c.web?.uri, title: c.web?.title }));
+            }
+            sources = rawSources
+              .map(s => ({ uri: sanitizeExternalUrl(s.uri), title: String(s.title || "").trim() }))
+              .filter(s => s.uri && s.title && !seenUri.has(s.uri) && seenUri.add(s.uri))
+              .slice(0, 4);
+
+            state.isOnline = true;
+            state.onlineAiStatus = "connected";
+            state.lastAiError = "";
+            updateOnlineUi();
+            return { ok: true, data: { english, vietnamese, praise, correction: "", newWord: "", quickReplies, sources, sourceMode: "web" } };
+          }
+          if (res.status === 400 || res.status === 401 || res.status === 403) {
+            state.onlineAiStatus = "fallback";
+            state.lastAiError = "auth";
+            updateOnlineUi();
+            return { ok: false, reason: "auth" };
+          }
+          if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          return { ok: false, reason: "server" };
+        } catch {
+          if (navigator.onLine === false) {
+            state.isOnline = false;
+            state.onlineAiStatus = "offline";
+            state.lastAiError = "offline";
+            updateOnlineUi();
+            return { ok: false, reason: "offline" };
+          }
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          return { ok: false, reason: "network" };
+        }
+      }
+      return { ok: false, reason: "network" };
+    }
+
+    async function probeOnlineAi(announce = true) {
+      if (navigator.onLine === false) {
+        state.isOnline = false;
+        state.onlineAiStatus = "offline";
+        state.lastAiError = "offline";
+        updateOnlineUi();
+        if (announce) showToast("Thiết bị chưa có kết nối Internet!", "📡");
+        return false;
+      }
+      state.isOnline = true;
+      state.onlineAiStatus = "checking";
+      updateOnlineUi();
+      const res = await callGeminiChatJSON(
+        [{ role: "user", parts: [{ text: "Say hello to a child in 3 words." }] }],
+        "Return tiny kid-friendly JSON greeting."
+      );
+      if (res.ok) {
+        if (announce) showToast("Đã kết nối Sunny Gemini AI trực tuyến thành công!", "🟢");
+        return true;
+      }
+      if (announce) {
+        showToast(res.reason === "auth"
+          ? "Chưa xác thực được AI (kiểm tra Gemini API Key nếu chạy tệp HTML ngoài)."
+          : "Chưa kết nối được máy chủ AI lúc này.", "⚠️", 3600);
+      }
+      return false;
+    }
+
+    function showTypingIndicator(isWeb = false) {
+      removeTypingIndicator();
+      const box = document.getElementById("chatMessages");
+      if (!box) return;
+      const el = document.createElement("div");
+      el.id = "sunnyTypingRow";
+      el.className = "flex items-start gap-2";
+      el.innerHTML = `
+        <div class="w-10 h-10 rounded-full bg-yellow-300 border-2 border-amber-500 flex items-center justify-center text-xl shrink-0 shadow-sm">☀️</div>
+        <div class="bg-white border-2 border-sky-200 rounded-2xl rounded-tl-md px-3.5 py-2.5 shadow-sm flex items-center gap-2.5">
+          <div class="flex items-center gap-1"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>
+          <span class="text-xs font-extrabold text-sky-800">${isWeb ? "🌐 Sunny đang tra cứu trên Internet..." : (state.isOnline ? "✨ Sunny AI đang trả lời trực tuyến..." : "Sunny đang soạn câu trả lời...")}</span>
+        </div>`;
+      box.appendChild(el);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById("sunnyTypingRow");
+      if (el) el.remove();
     }
 
     function generateOfflineReply(userText) {
@@ -3136,8 +3543,10 @@
           english: `${style.prefix} Great job ${l.name}! You said "${targetWord.en}" so well! Now try: "${nxt.en}"`,
           vietnamese: `Giỏi quá ${l.name} ơi! Bé dùng từ "${targetWord.en}" (${targetWord.vi}) rất hay! Giờ thử câu tiếp: "${nxt.vi}"`,
           praise: "⭐ Tuyệt vời +1 sao!",
+          correction: "",
           newWord: `${targetWord.en} (${targetWord.vi})`,
-          quickReplies: [nxt.en, "Another word please!", "I'm proud!"]
+          quickReplies: [nxt.en, "Another word please!", "I'm proud!"],
+          sourceMode: "offline"
         };
       }
 
@@ -3147,8 +3556,10 @@
           english: `Hello ${l.name}! How are you feeling today? Are you happy or excited?`,
           vietnamese: `Chào ${l.name}! Hôm nay bé cảm thấy thế nào? Vui vẻ hay hào hứng nè?`,
           praise: "👋 Bé chào rất lễ phép!",
+          correction: "",
           newWord: `${w.en} — ${w.vi}`,
-          quickReplies: ["I am very happy!", "I am sleepy!", "Teach me a new word!"]
+          quickReplies: ["I am very happy!", "I am sleepy!", "Teach me a new word!"],
+          sourceMode: "offline"
         };
       }
       if (/new word|learn|word|teach/.test(t)) {
@@ -3158,8 +3569,10 @@
           english: `Let's learn "${w.en}"! Repeat with me: "${s0.en}"`,
           vietnamese: `Mình học từ "${w.en}" (${w.vi}) nhé! Mẹo vui: ${w.tip}`,
           praise: "📚 Ham học quá đi!",
+          correction: "",
           newWord: `${w.en} — ${w.vi}`,
-          quickReplies: [s0.en, "Slowly please!", "Next word!"]
+          quickReplies: [s0.en, "Slowly please!", "Next word!"],
+          sourceMode: "offline"
         };
       }
       if (/happy|great|good|excited|fine/.test(t)) {
@@ -3167,8 +3580,10 @@
           english: `Yay! I love that you feel great, ${l.name}! What did you do today? Did you brush teeth or eat yummy food?`,
           vietnamese: `Tuyệt quá ${l.name} ơi! Hôm nay bé đã làm gì rồi? Bé đã đánh răng hay ăn món ngon gì chưa?`,
           praise: "😊 Năng lượng siêu đỉnh!",
+          correction: "",
           newWord: "excited — hào hứng",
-          quickReplies: ["I brushed my teeth!", "I ate yummy rice!", "I played with toys!"]
+          quickReplies: ["I brushed my teeth!", "I ate yummy rice!", "I played with toys!"],
+          sourceMode: "offline"
         };
       }
       if (/sleep|tired|bed|night/.test(t)) {
@@ -3176,8 +3591,10 @@
           english: `Oh! Remember to yawn, brush your teeth, and hug your pillow. Sweet dreams, ${l.name}!`,
           vietnamese: `Ồ! Nhớ đánh răng, ôm gối và chúc cả nhà ngủ ngon nha ${l.name}!`,
           praise: "🌙 Bé nhớ nếp ngủ rất ngoan!",
+          correction: "",
           newWord: "sweet dreams — mơ đẹp",
-          quickReplies: ["Good night Sunny!", "I love my pillow!", "Teach me a new word!"]
+          quickReplies: ["Good night Sunny!", "I love my pillow!", "Teach me a new word!"],
+          sourceMode: "offline"
         };
       }
       const w = pickWord();
@@ -3186,8 +3603,10 @@
         english: `${style.prefix} Nice sentence, ${l.name}! Let's practice one fun daily phrase: "${s0.en}"`,
         vietnamese: `Câu hay lắm ${l.name} ơi! Cùng Sunny luyện thêm câu giao tiếp vui: "${s0.vi}"`,
         praise: "⭐ Cộng điểm dũng cảm!",
+        correction: "",
         newWord: `${w.en} — ${w.vi}`,
-        quickReplies: [s0.en, "Another word please!", "Let's play a quiz!"]
+        quickReplies: [s0.en, "Another word please!", "Let's play a quiz!"],
+        sourceMode: "offline"
       };
     }
 
@@ -3210,20 +3629,38 @@
     function appendChatSunny(replyObj, speakNow = true) {
       const box = document.getElementById("chatMessages");
       if (!box) return;
-      const l = getActiveLearner();
-      const showVi = state.showHint && l.hintLevel !== "low" ? true : state.showHint && l.hintLevel === "low" ? false : false;
+      const showVi = state.showHint;
       const enText = replyObj.english || "Awesome!";
       const safeId = "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+      const srcTag = replyObj.sourceMode === "web"
+        ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-extrabold">🌐 Tra cứu Web</span>`
+        : replyObj.sourceMode === "online"
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✨ AI Trực tuyến</span>`
+          : replyObj.sourceMode === "offline"
+            ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-extrabold">🤖 Ngoại tuyến</span>`
+            : "";
+
+      const sourcesHtml = (Array.isArray(replyObj.sources) && replyObj.sources.length)
+        ? `<div class="pt-1 flex flex-wrap gap-1.5 items-center">
+            <span class="text-[10px] font-extrabold text-slate-500">Nguồn:</span>
+            ${replyObj.sources.map(s => `<a href="${escapeHTML(s.uri)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-[10px] font-bold underline truncate max-w-[180px]">${escapeHTML(s.title)}</a>`).join("")}
+          </div>`
+        : "";
 
       const wrap = document.createElement("div");
       wrap.className = "flex items-start gap-2";
       wrap.innerHTML = `
         <div class="w-10 h-10 rounded-full bg-yellow-300 border-2 border-amber-500 flex items-center justify-center text-xl shrink-0 shadow-sm">☀️</div>
         <div class="max-w-[85%] bg-white border-2 border-sky-200 rounded-2xl rounded-tl-md p-3 shadow-sm space-y-1.5">
-          ${replyObj.praise ? `<div class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">${escapeHTML(replyObj.praise)}</div>` : ""}
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${replyObj.praise ? `<span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">${escapeHTML(replyObj.praise)}</span>` : ""}
+            ${srcTag}
+          </div>
           <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${escapeHTML(enText)}</div>
+          ${replyObj.correction ? `<div class="text-xs font-extrabold text-indigo-800 bg-indigo-50 px-2.5 py-1.5 rounded-xl border border-indigo-200">💡 Gợi ý nói tự nhiên hơn: ${escapeHTML(replyObj.correction)}</div>` : ""}
           <div class="chat-vi-hint ${showVi ? "" : "hidden"} text-xs font-bold text-slate-600 bg-amber-50 px-2.5 py-1.5 rounded-xl border border-amber-100">${escapeHTML(replyObj.vietnamese || "")}</div>
           ${replyObj.newWord ? `<div class="text-[11px] font-extrabold text-indigo-700">📌 Từ hay: ${escapeHTML(replyObj.newWord)}</div>` : ""}
+          ${sourcesHtml}
           <div class="flex flex-wrap gap-1.5 pt-1">
             <button type="button" data-chat-speak="${escapeHTML(enText)}" data-rate="0.95" class="btn-bubbly px-2.5 py-1 rounded-xl bg-sky-100 text-sky-900 text-[11px] font-extrabold">🔊 Nghe</button>
             <button type="button" data-chat-speak="${escapeHTML(enText)}" data-rate="0.65" class="btn-bubbly px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 text-[11px] font-extrabold">🐢 Chậm</button>
@@ -3247,9 +3684,13 @@
 
     async function handleChatSend(rawText) {
       const text = String(rawText || "").trim();
-      if (!text) return;
+      if (!text || state.aiReplyPending) return;
       const inp = document.getElementById("chatInput");
+      const sendBtn = document.getElementById("chatSendBtn");
       if (inp) inp.value = "";
+
+      state.aiReplyPending = true;
+      if (sendBtn) sendBtn.disabled = true;
 
       appendChatUser(text);
       recordSpokenSentence();
@@ -3257,20 +3698,43 @@
       playSfx("ding");
       setMascotState("thinking");
 
+      // Record user turn for multi-turn Gemini context (keep last 12 entries, always starting with "user")
+      state.chatHistory.push({ role: "user", parts: [{ text }] });
+      while (state.chatHistory.length > 12) state.chatHistory.shift();
+      while (state.chatHistory.length && state.chatHistory[0].role !== "user") state.chatHistory.shift();
+
+      const useWeb = state.isOnline && state.webSearchEnabled;
+      showTypingIndicator(useWeb);
+
       let reply = null;
-      if (state.apiKey.trim()) {
-        const l = getActiveLearner();
-        const st = TUTOR_STYLES[l.tutorStyle] || TUTOR_STYLES.fun;
-        const targetWord = state.chatTargetWordId ? VOCAB_BY_ID[state.chatTargetWordId] : null;
-        const sys = `You are Sunny, a friendly English speaking buddy for a Vietnamese child named "${l.name}", age group ${l.age}, level ${l.level}. Style: ${st.tone}. Hobbies: ${l.hobbies}. Keep English super simple (1-2 short sentences), cheerful, encouraging, safe. Return JSON with english, vietnamese, praise, newWord, quickReplies (3 short answers). ${targetWord ? `Focus on the daily word/phrase: "${targetWord.en}" (${targetWord.vi}).` : ""}`;
-        reply = await callGeminiJSON(`Child says: "${text}". Reply warmly and ask a tiny fun question.`, sys);
+      if (state.isOnline) {
+        if (useWeb) {
+          const gr = await callGeminiGrounded(text);
+          if (gr.ok) reply = gr.data;
+        }
+        if (!reply && state.isOnline) {
+          const res = await callGeminiChatJSON(state.chatHistory, buildChatSystemInstruction());
+          if (res.ok) {
+            reply = { ...res.data, sourceMode: "online" };
+          }
+        }
       }
-      if (!reply) reply = generateOfflineReply(text);
+      if (!reply) {
+        reply = generateOfflineReply(text);
+      }
+
+      // Save model turn into conversation history
+      state.chatHistory.push({ role: "model", parts: [{ text: reply.english || "Great job!" }] });
+      removeTypingIndicator();
+      state.aiReplyPending = false;
+      if (sendBtn) sendBtn.disabled = false;
       setMascotState("idle");
       appendChatSunny(reply, true);
     }
 
     function resetChatConversation(speakNow = false) {
+      state.chatHistory = [];
+      removeTypingIndicator();
       const box = document.getElementById("chatMessages");
       if (box) box.innerHTML = "";
       const targetBadge = document.getElementById("chatTargetBadge");
@@ -3284,8 +3748,7 @@
           targetBadge.classList.add("hidden");
         }
       }
-      const modeBadge = document.getElementById("chatModeBadge");
-      if (modeBadge) modeBadge.textContent = state.apiKey.trim() ? "✨ Sunny Gemini AI" : "🤖 Sunny Ngoại tuyến thông minh";
+      updateOnlineUi();
       appendChatSunny(buildPersonalizedGreeting(), speakNow);
     }
 
@@ -3521,8 +3984,8 @@
         if (!box) return;
         box.textContent = "⏳ Sunny đang sáng tác câu chuyện siêu vui...";
         let out = null;
-        if (state.apiKey.trim()) {
-          out = await callGeminiJSON(`Create a funny 2-line mini-dialogue for a Vietnamese child using the English phrase "${w.en}" (${w.vi}). Return JSON with english, vietnamese, praise, newWord, quickReplies.`, "You are Sunny, a playful kids English tutor.");
+        if (state.isOnline) {
+          out = await callGeminiJSON(`Create a funny 2-line mini-dialogue for a Vietnamese child using the English phrase "${w.en}" (${w.vi}). Return JSON with english, vietnamese, praise, correction, newWord, quickReplies.`, "You are Sunny, a playful kids English tutor.");
         }
         if (!out) {
           out = {
@@ -4569,11 +5032,18 @@
         state.mobileMicSafe = document.getElementById("mobileMicSafeChk").checked;
         state.useGeminiTts = document.getElementById("useGeminiTtsChk").checked;
         state.apiKey = document.getElementById("apiKeyInput").value.trim();
+        state.onlineAiStatus = navigator.onLine !== false ? "ready" : "offline";
+        state.lastAiError = "";
         saveProgress();
+        updateOnlineUi();
         document.getElementById("settingsModal").classList.add("hidden");
-        const modeBadge = document.getElementById("chatModeBadge");
-        if (modeBadge) modeBadge.textContent = state.apiKey ? "✨ Sunny Gemini AI" : "🤖 Sunny Ngoại tuyến thông minh";
         showToast("Đã lưu cài đặt thành công!", "💾");
+      });
+      document.getElementById("settingsTestAiBtn").addEventListener("click", async () => {
+        state.apiKey = document.getElementById("apiKeyInput").value.trim();
+        saveProgress();
+        await probeOnlineAi(true);
+        renderVoiceDiagnostics();
       });
       document.getElementById("diagTestSpeakerBtn").addEventListener("click", () => {
         speakOnce("Hello! Sunny's speaker is working great!", 0.9);
@@ -4602,27 +5072,76 @@
       });
       document.getElementById("resetChatBtn").addEventListener("click", () => resetChatConversation(false));
       document.getElementById("clearChatTargetBtn").addEventListener("click", () => { state.chatTargetWordId = null; resetChatConversation(false); });
+      document.getElementById("chatModeBadge").addEventListener("click", () => probeOnlineAi(true));
+      document.getElementById("noticeRetryAiBtn").addEventListener("click", () => probeOnlineAi(true));
+      document.getElementById("noticeOpenKeyBtn").addEventListener("click", () => document.getElementById("openSettingsBtn").click());
+      document.getElementById("toggleWebSearchBtn").addEventListener("click", () => {
+        if (!state.isOnline) return showToast("Cần kết nối Internet để bật tra cứu Web!", "📡");
+        state.webSearchEnabled = !state.webSearchEnabled;
+        updateOnlineUi();
+        showToast(state.webSearchEnabled ? "Đã bật tra cứu kiến thức thực tế trên Internet!" : "Đã tắt tra cứu Web (dùng hội thoại giao tiếp nhanh).", "🌐");
+      });
 
+      // Live browser online/offline listeners
+      window.addEventListener("online", () => {
+        state.isOnline = true;
+        state.onlineAiStatus = "ready";
+        state.lastAiError = "";
+        updateOnlineUi();
+        showToast("Đã có kết nối Internet! Sunny AI trực tuyến đã sẵn sàng!", "🟢", 3200);
+      });
+      window.addEventListener("offline", () => {
+        state.isOnline = false;
+        state.onlineAiStatus = "offline";
+        state.webSearchEnabled = false;
+        updateOnlineUi();
+        showToast("Mất kết nối Internet — Sunny tạm chuyển sang chế độ ngoại tuyến thông minh.", "📡", 3500);
+      });
+
+      // Chat microphone controls (inside bindEvents)
       let chatListening = false;
-      const stopChatMicUI = () => {
+      const stopChatMicUI = (resetMascot = true) => {
         chatListening = false;
-        document.getElementById("chatMicBtn").classList.remove("mic-recording");
-        document.getElementById("chatMicStatus").classList.add("hidden");
+        const micBtn = document.getElementById("chatMicBtn");
+        const statusBar = document.getElementById("chatMicStatus");
+        const liveText = document.getElementById("chatMicLiveText");
+        if (micBtn) micBtn.classList.remove("mic-recording");
+        if (statusBar) statusBar.classList.add("hidden");
+        if (liveText) liveText.textContent = "Đang nghe bé nói tiếng Anh... Chạm lại Micro để dừng";
+        if (resetMascot) setMascotState("idle");
       };
       document.getElementById("chatMicBtn").addEventListener("click", () => {
-        if (chatListening) { stopRecognition(); stopChatMicUI(); return; }
+        const micBtn = document.getElementById("chatMicBtn");
+        const statusBar = document.getElementById("chatMicStatus");
+        const liveText = document.getElementById("chatMicLiveText");
+        if (chatListening) {
+          stopRecognition();
+          stopChatMicUI(true);
+          return;
+        }
         chatListening = true;
-        document.getElementById("chatMicBtn").classList.add("mic-recording");
-        document.getElementById("chatMicStatus").classList.remove("hidden");
-        document.getElementById("chatMicLiveText").textContent = "Đang nghe bé nói tiếng Anh... Chạm lại Micro để dừng";
+        if (micBtn) micBtn.classList.add("mic-recording");
+        if (statusBar) statusBar.classList.remove("hidden");
+        if (liveText) liveText.textContent = "Đang nghe bé nói tiếng Anh... Chạm lại Micro để dừng";
         listenOnce({
-          onInterim: (t) => { document.getElementById("chatMicLiveText").textContent = `Nghe được: "${t}"`; },
-          onResult: (t) => { stopChatMicUI(); handleChatSend(t); },
-          onError: (m) => { stopChatMicUI(); showToast(m, "⚠️", 3500); },
-          onEnd: () => stopChatMicUI()
+          onInterim: (t) => {
+            if (liveText && t) liveText.textContent = `Nghe được: "${t}"`;
+          },
+          onResult: (spoken) => {
+            stopChatMicUI(false);
+            if (spoken && spoken.trim()) handleChatSend(spoken.trim());
+            else setMascotState("idle");
+          },
+          onError: (msg) => {
+            stopChatMicUI(true);
+            showToast(msg, "⚠️", 3500);
+          },
+          onEnd: () => {
+            if (chatListening) stopChatMicUI(true);
+          }
         });
       });
-      document.getElementById("chatMicStopBtn").addEventListener("click", () => { stopRecognition(); stopChatMicUI(); });
+      document.getElementById("chatMicStopBtn").addEventListener("click", () => { stopRecognition(); stopChatMicUI(true); });
 
       // Delegated clicks inside Chat (speak / repeat / inline eval / quick replies)
       document.getElementById("chatMessages").addEventListener("click", e => {
@@ -4804,6 +5323,7 @@
       loadVoices(0);
       checkMobileCompatibility();
       updateHeaderAndProgressUI();
+      updateOnlineUi();
       initQuizControls();
       bindEvents();
       switchTab("chat");
