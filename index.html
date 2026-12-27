@@ -76,7 +76,7 @@
     html[data-font-size="large"] .text-xl { font-size: 23px; line-height: 1.32; }
     html[data-font-size="large"] .text-2xl { font-size: 27px; line-height: 1.25; }
     html[data-font-size="large"] .text-3xl { font-size: 34px; line-height: 1.2; }
-    html[data-font-size="large"] button.btn-bubbly { min-height: 40px; }
+    html[data-font-size="large"] button.btn-bubbly:not(.btn-compact) { min-height: 40px; }
     @media (min-width: 640px) {
       html[data-font-size="large"] .sm\:text-xs { font-size: 15px; line-height: 1.42; }
       html[data-font-size="large"] .sm\:text-sm { font-size: 16.5px; line-height: 1.45; }
@@ -97,30 +97,71 @@
     html[data-font-size="xlarge"] .text-xl { font-size: 26px; line-height: 1.34; }
     html[data-font-size="xlarge"] .text-2xl { font-size: 30px; line-height: 1.26; }
     html[data-font-size="xlarge"] .text-3xl { font-size: 38px; line-height: 1.2; }
-    html[data-font-size="xlarge"] button.btn-bubbly { min-height: 44px; }
+    html[data-font-size="xlarge"] button.btn-bubbly:not(.btn-compact) { min-height: 44px; }
     html[data-font-size="xlarge"] .touch-target { min-height: 52px; min-width: 52px; }
-    @media (min-width: 640px) {
-      html[data-font-size="xlarge"] .sm\:text-xs { font-size: 17px; line-height: 1.44; }
-      html[data-font-size="xlarge"] .sm\:text-sm { font-size: 18.5px; line-height: 1.46; }
-      html[data-font-size="xlarge"] .sm\:text-base { font-size: 20.5px; line-height: 1.48; }
-      html[data-font-size="xlarge"] .sm\:text-lg { font-size: 23px; line-height: 1.38; }
-      html[data-font-size="xlarge"] .sm\:text-xl { font-size: 26px; line-height: 1.34; }
-      html[data-font-size="xlarge"] .sm\:text-2xl { font-size: 30px; line-height: 1.26; }
-      html[data-font-size="xlarge"] .sm\:text-3xl { font-size: 38px; line-height: 1.2; }
+    /* Mobile viewport, chat app-shell & anti-zoom fixes */
+    :root {
+      --app-vh: 100dvh;
     }
-
-    /* Mobile viewport & anti-zoom fixes */
+    .btn-compact {
+      min-height: 32px;
+      padding-top: 0.25rem;
+      padding-bottom: 0.25rem;
+    }
     .chat-shell-height {
-      height: calc(100vh - 225px);
-      height: calc(100dvh - 225px);
-      min-height: 460px;
+      height: calc(100vh - 200px);
+      height: calc(100dvh - 200px);
+      min-height: 420px;
+    }
+    /* Full-viewport app-shell exclusively for Chat tab so messages & input always stay visible */
+    body.chat-view-active {
+      height: 100vh;
+      height: var(--app-vh, 100dvh);
+      max-height: var(--app-vh, 100dvh);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 0 !important;
+    }
+    body.chat-view-active > header,
+    body.chat-view-active > #accountGateBanner {
+      flex-shrink: 0;
+    }
+    body.chat-view-active > main {
+      flex: 1 1 0%;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-top: 0.375rem;
+      padding-bottom: 0.5rem;
+    }
+    body.chat-view-active #tab-chat {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    body.chat-view-active .chat-shell-height {
+      flex: 1 1 0%;
+      min-height: 0 !important;
+      height: 100% !important;
     }
     @media (max-width: 767px) {
-      body { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+      body { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+      body.chat-view-active > main {
+        padding-top: 0.25rem;
+        padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      }
+      body.chat-view-active.chat-kb-open > main {
+        padding-bottom: 0.25rem;
+      }
+      body.chat-view-active.chat-kb-open #mobileBottomNav {
+        display: none;
+      }
       .chat-shell-height {
-        height: calc(100vh - 255px);
-        height: calc(100dvh - 255px);
-        min-height: 390px;
+        min-height: 0;
       }
       input[type="text"], input[type="search"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
         font-size: 16px !important;
@@ -217,13 +258,13 @@
   <!-- ===================================================== -->
   <!-- STICKY HEADER                                         -->
   <!-- ===================================================== -->
-  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-amber-200 shadow-sm">
-    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-amber-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-2.5 sm:px-4 py-1.5 sm:py-2">
       <!-- Top Row: Brand + Mascot + Desktop Nav + Stars/Font/Settings -->
       <div class="flex items-center justify-between gap-2">
         <!-- Brand + Mascot Sunny -->
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div id="mascotWrap" class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 mascot-idle cursor-pointer" title="Chạm vào Sunny để nghe lời chào!">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="mascotWrap" class="w-10 h-10 sm:w-12 sm:h-12 shrink-0 mascot-idle cursor-pointer" title="Chạm vào Sunny để nghe lời chào!">
             <svg id="sunnyMascotSvg" viewBox="0 0 100 100" class="w-full h-full drop-shadow-sm" aria-label="Sunny mascot">
               <g class="sun-rays" fill="#FBBF24">
                 <path d="M50 4 L56 16 L44 16 Z"/>
@@ -249,8 +290,8 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <h1 class="font-display text-lg sm:text-xl font-extrabold leading-tight bg-gradient-to-r from-amber-600 via-orange-500 to-sky-600 bg-clip-text text-transparent truncate">Sunny English Buddy</h1>
-            <p id="mascotStatusText" class="text-[11px] font-bold text-slate-600 truncate">Gia sư AI 1.000 từ giao tiếp cho bé</p>
+            <h1 class="font-display text-base sm:text-xl font-extrabold leading-tight bg-gradient-to-r from-amber-600 via-orange-500 to-sky-600 bg-clip-text text-transparent truncate">Sunny English Buddy</h1>
+            <p id="mascotStatusText" class="hidden sm:block text-[11px] font-bold text-slate-600 truncate">Gia sư AI 1.000 từ giao tiếp cho bé</p>
           </div>
         </div>
 
@@ -263,50 +304,49 @@
         </nav>
 
         <!-- Stars + Wordbook + Text Size + Settings -->
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="openProgressBtn" type="button" class="btn-bubbly flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-amber-100 border-2 border-amber-300 text-amber-900 text-xs font-extrabold">
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <button id="openProgressBtn" type="button" class="btn-bubbly btn-compact h-9 sm:h-10 flex items-center gap-1 px-2.5 sm:px-3 rounded-xl sm:rounded-2xl bg-amber-100 border-2 border-amber-300 text-amber-900 text-xs font-extrabold">
             <span>⭐</span>
             <span id="hdrStars">0</span>
             <span class="hidden sm:inline text-amber-700 font-bold">• Sổ từ</span>
           </button>
-          <button id="fontSizeToggleBtn" type="button" class="btn-bubbly h-11 px-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-sky-900 text-xs font-extrabold flex items-center gap-1 whitespace-nowrap" title="Đổi cỡ chữ (Vừa / Lớn / Rất lớn)">
+          <button id="fontSizeToggleBtn" type="button" class="btn-bubbly btn-compact h-9 sm:h-10 px-2 sm:px-2.5 rounded-xl sm:rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-sky-900 text-xs font-extrabold flex items-center gap-1 whitespace-nowrap" title="Đổi cỡ chữ (Vừa / Lớn / Rất lớn)">
             <span id="fontSizeToggleIcon">A+</span>
             <span id="fontSizeToggleLabel" class="hidden sm:inline">Lớn</span>
           </button>
-          <button id="openSettingsBtn" type="button" class="btn-bubbly w-11 h-11 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 flex items-center justify-center text-lg" title="Cài đặt &amp; kiểm tra Loa/Mic">⚙️</button>
+          <button id="openSettingsBtn" type="button" class="btn-bubbly btn-compact w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white border-2 border-slate-200 text-slate-700 flex items-center justify-center text-base sm:text-lg" title="Cài đặt &amp; kiểm tra Loa/Mic">⚙️</button>
         </div>
       </div>
 
-      <!-- Account & Learner Personalization Bar -->
-      <div id="learnerAccountBar" class="mt-2 bg-white/95 border-2 border-amber-200 rounded-2xl px-2.5 sm:px-3 py-1.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
-        <button id="openProfileQuickBtn" type="button" class="flex items-center gap-2 min-w-0 text-left group">
-          <span id="hdrLearnerAvatar" class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-200 to-sky-200 border-2 border-amber-300 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition">🐻</span>
+      <!-- Account & Learner Personalization Bar (Single compact row on mobile) -->
+      <div id="learnerAccountBar" class="mt-1.5 bg-white/95 border border-amber-200 sm:border-2 rounded-xl sm:rounded-2xl px-2 sm:px-3 py-1 sm:py-1.5 shadow-sm flex items-center justify-between gap-1.5 sm:gap-2">
+        <button id="openProfileQuickBtn" type="button" class="flex items-center gap-1.5 sm:gap-2 min-w-0 text-left group">
+          <span id="hdrLearnerAvatar" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-amber-200 to-sky-200 border border-amber-300 sm:border-2 flex items-center justify-center text-lg sm:text-2xl shrink-0 group-hover:scale-105 transition">🐻</span>
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span id="hdrLearnerName" class="text-xs sm:text-sm font-extrabold text-slate-800 truncate max-w-[170px] sm:max-w-[260px]">Xin chào, Bé Yêu!</span>
-              <span id="hdrCloudBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300">🟡 Chế độ khách</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs sm:text-sm font-extrabold text-slate-800 truncate max-w-[130px] sm:max-w-[260px]"><span class="hidden sm:inline">Xin chào, </span><span id="hdrLearnerName">Bé Yêu</span><span class="hidden sm:inline">!</span></span>
+              <span id="hdrCloudBadge" class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 whitespace-nowrap">🟡 Chế độ khách</span>
             </div>
-            <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-slate-500 flex-wrap">
-              <span id="hdrLearnerMeta">6–8 tuổi • 🌱 Mới bắt đầu</span>
-              <span>•</span>
-              <span id="hdrDailyGoalText" class="text-sky-700 font-extrabold">🎯 0/10 câu hôm nay</span>
+            <div class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-slate-500 leading-none mt-0.5">
+              <span id="hdrLearnerMeta" class="hidden sm:inline truncate">6–8 tuổi • 🌱 Mới bắt đầu</span>
+              <span class="hidden sm:inline">•</span>
+              <span id="hdrDailyGoalText" class="text-sky-700 font-extrabold whitespace-nowrap">🎯 0/10 câu</span>
             </div>
           </div>
         </button>
-        <div class="flex items-center gap-1.5 shrink-0 ml-auto">
-          <button id="openPersonalizeBtn" type="button" class="relative btn-bubbly px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 text-indigo-800 text-[11px] sm:text-xs font-extrabold flex items-center gap-1">
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <button id="openPersonalizeBtn" type="button" class="relative btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 text-indigo-800 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 whitespace-nowrap" title="Cá nhân hóa hồ sơ bé">
             <span>🎨</span>
             <span class="hidden sm:inline">Cá nhân hóa</span>
-            <span class="sm:hidden">Hồ sơ</span>
             <span id="personalizeDot" class="w-2 h-2 rounded-full bg-rose-500 dot-pulse"></span>
           </button>
-          <button id="openSwitchLearnerBtn" type="button" class="btn-bubbly px-2 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] sm:text-xs font-extrabold">🔄 <span class="hidden sm:inline">Đổi bé</span></button>
-          <button id="openAdminBtn" type="button" class="relative btn-bubbly px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-900 text-amber-200 text-[11px] sm:text-xs font-extrabold flex items-center gap-1">
+          <button id="openSwitchLearnerBtn" type="button" class="btn-bubbly btn-compact px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] sm:text-xs font-extrabold whitespace-nowrap" title="Đổi hồ sơ bé">🔄<span class="hidden sm:inline"> Đổi bé</span></button>
+          <button id="openAdminBtn" type="button" class="relative btn-bubbly btn-compact px-2 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-900 text-amber-200 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 whitespace-nowrap" title="Quản trị tài khoản">
             <span>🛡️</span>
             <span class="hidden sm:inline">Quản trị</span>
-            <span id="hdrAdminPendingBadge" class="hidden absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-extrabold flex items-center justify-center border border-white shadow">0</span>
+            <span id="hdrAdminPendingBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center border border-white shadow">0</span>
           </button>
-          <button id="openAccountBtn" type="button" class="btn-bubbly px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-amber-950 text-[11px] sm:text-xs font-extrabold">🔐 Đăng nhập</button>
+          <button id="openAccountBtn" type="button" class="btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-amber-950 text-[11px] sm:text-xs font-extrabold whitespace-nowrap" title="Đăng nhập / Tài khoản">🔐<span class="hidden sm:inline"> Đăng nhập</span></button>
         </div>
       </div>
 
@@ -315,24 +355,24 @@
         <span class="px-2.5 py-0.5 rounded-full bg-white/80 border border-slate-200">Phím tắt Phòng phát âm: <b>R</b> Nghe • <b>S</b> Chậm • <b>L</b> Lặp 3x • <b>M</b> Micro • <b>←/→</b> Chuyển từ</span>
       </div>
 
-      <!-- Mobile In-App Browser / HTTPS Compatibility Banner -->
-      <div id="mobileCompatBanner" class="hidden mt-2 bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-2 shadow-sm flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 text-xs font-bold text-amber-950">
-        <div class="flex items-start gap-2 min-w-0">
-          <span class="text-base shrink-0">📱</span>
-          <span id="mobileCompatText" class="leading-snug"></span>
+      <!-- Mobile In-App Browser / HTTPS Compatibility Banner (Compact & dismissible) -->
+      <div id="mobileCompatBanner" class="hidden mt-1.5 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1.5 shadow-sm items-center justify-between gap-2 text-[11px] font-bold text-amber-950">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-sm shrink-0">📱</span>
+          <span id="mobileCompatText" class="leading-tight truncate"></span>
         </div>
-        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-          <a id="openInChromeBtn" href="#" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-500 border border-emerald-600 text-white text-[11px] font-extrabold whitespace-nowrap">🚀 Mở Chrome</a>
-          <button id="copyAppLinkBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-400 border border-amber-500 text-amber-950 text-[11px] font-extrabold whitespace-nowrap">📋 Chép link</button>
-          <button id="openVoiceDiagFromBannerBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-[11px] font-extrabold whitespace-nowrap">🩺 Kiểm tra</button>
-          <button id="closeMobileCompatBtn" type="button" class="w-9 h-9 rounded-full bg-white/80 border border-amber-200 text-amber-700 text-sm font-extrabold">✕</button>
+        <div class="flex items-center gap-1 shrink-0">
+          <a id="openInChromeBtn" href="#" class="hidden px-2 py-1 rounded-lg bg-emerald-500 border border-emerald-600 text-white text-[10px] font-extrabold whitespace-nowrap">🚀 Chrome</a>
+          <button id="copyAppLinkBtn" type="button" class="hidden btn-compact px-2 rounded-lg bg-amber-300 border border-amber-500 text-amber-950 text-[10px] font-extrabold whitespace-nowrap" title="Chép liên kết">📋</button>
+          <button id="openVoiceDiagFromBannerBtn" type="button" class="btn-compact px-2 rounded-lg bg-white border border-amber-300 text-amber-900 text-[10px] font-extrabold whitespace-nowrap" title="Kiểm tra Loa &amp; Mic">🩺</button>
+          <button id="closeMobileCompatBtn" type="button" class="w-7 h-7 rounded-full bg-white/90 border border-amber-200 text-amber-700 text-xs font-extrabold flex items-center justify-center shrink-0" aria-label="Đóng thông báo">✕</button>
         </div>
       </div>
     </div>
   </header>
 
   <!-- Account Status Gate Banner (shown when logged-in user is pending/rejected/locked/deleted) -->
-  <div id="accountGateBanner" class="hidden max-w-6xl mx-auto px-3 sm:px-4 mt-3">
+  <div id="accountGateBanner" class="hidden shrink-0 max-w-6xl w-full mx-auto px-3 sm:px-4 mt-2">
     <div class="rounded-3xl border-2 border-rose-300 bg-rose-50 p-4 card-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="space-y-1">
         <h3 id="accountGateTitle" class="font-display text-base font-extrabold text-rose-900">Tài khoản đang chờ xét duyệt</h3>
@@ -351,65 +391,66 @@
 
     <!-- ==================== TAB 1: CHAT AI ==================== -->
     <section id="tab-chat" class="tab-panel">
-      <div class="chat-shell-height flex flex-col bg-white/95 rounded-3xl border-2 border-sky-200 card-soft overflow-hidden">
-        <!-- Chat Top Controls -->
-        <div class="px-3 sm:px-4 py-2.5 bg-gradient-to-r from-sky-50 via-white to-amber-50 border-b border-sky-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div class="flex items-center gap-2 flex-wrap min-w-0">
-            <span id="chatTargetBadge" class="hidden px-2.5 py-1 rounded-full bg-indigo-100 border border-indigo-300 text-indigo-900 text-xs font-extrabold flex items-center gap-1.5">
+      <div class="chat-shell-height flex flex-col bg-white/95 rounded-2xl sm:rounded-3xl border-2 border-sky-200 card-soft overflow-hidden">
+        <!-- Chat Top Controls (Single sleek scrollable row on mobile) -->
+        <div class="px-2.5 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-sky-50 via-white to-amber-50 border-b border-sky-100 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="chatTargetBadge" class="hidden px-2 py-0.5 rounded-full bg-indigo-100 border border-indigo-300 text-indigo-900 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap">
               <span id="chatTargetText"></span>
               <button id="clearChatTargetBtn" type="button" class="text-indigo-600 hover:text-rose-600 font-extrabold">✕</button>
             </span>
-            <button id="chatModeBadge" type="button" class="btn-bubbly px-2.5 py-1 rounded-full bg-sky-50 border border-sky-300 text-sky-900 text-[11px] font-extrabold flex items-center gap-1.5" title="Chạm để kiểm tra kết nối AI trực tuyến">
-              <span id="chatModeDot" class="w-2.5 h-2.5 rounded-full bg-sky-500 dot-pulse shrink-0"></span>
-              <span id="chatModeText">Sẵn sàng AI Trực tuyến</span>
+            <button id="chatModeBadge" type="button" class="btn-bubbly btn-compact px-2 sm:px-2.5 rounded-full bg-sky-50 border border-sky-300 text-sky-900 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap" title="Chạm để kiểm tra kết nối AI trực tuyến">
+              <span id="chatModeDot" class="w-2 h-2 rounded-full bg-sky-500 dot-pulse shrink-0"></span>
+              <span id="chatModeText">AI Trực tuyến</span>
             </button>
-            <span id="chatDailyPill" class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-extrabold">🎯 0/10 câu</span>
+            <span id="chatDailyPill" class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-extrabold whitespace-nowrap">🎯 0/10 câu</span>
           </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button id="toggleWebSearchBtn" type="button" class="btn-bubbly px-2.5 py-1 rounded-xl bg-white border border-sky-300 text-sky-900 text-[11px] font-extrabold" title="Bật để Sunny tra cứu kiến thức thực tế mới nhất trên Internet">🌐 Web: Tắt</button>
-            <button id="toggleHintBtn" type="button" class="btn-bubbly px-2.5 py-1 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold">🇻🇳 Gợi ý: Bật</button>
-            <button id="resetChatBtn" type="button" class="btn-bubbly px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-extrabold">🔄 Mới</button>
+          <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button id="toggleWebSearchBtn" type="button" class="btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-white border border-sky-300 text-sky-900 text-[11px] font-extrabold whitespace-nowrap" title="Bật để Sunny tra cứu kiến thức thực tế mới nhất trên Internet">🌐 Web</button>
+            <button id="toggleHintBtn" type="button" class="btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold whitespace-nowrap">🇻🇳 Gợi ý</button>
+            <button id="resetChatBtn" type="button" class="btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-extrabold whitespace-nowrap">🔄 Mới</button>
           </div>
         </div>
 
         <!-- Daily Goal Progress Strip -->
-        <div class="px-3 sm:px-4 py-1.5 bg-sky-50/70 border-b border-sky-100 shrink-0">
-          <div class="h-2.5 w-full bg-white rounded-full overflow-hidden border border-sky-200">
+        <div class="px-2.5 sm:px-4 py-1 bg-sky-50/70 border-b border-sky-100 shrink-0">
+          <div class="h-1.5 sm:h-2 w-full bg-white rounded-full overflow-hidden border border-sky-200">
             <div id="chatDailyBar" class="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-500 transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
 
-        <!-- Online/Offline Connection Notice Strip -->
-        <div id="chatOfflineNotice" class="hidden px-3 sm:px-4 py-2 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-amber-950 shrink-0">
-          <span id="chatOfflineNoticeText" class="leading-snug"></span>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button id="noticeRetryAiBtn" type="button" class="btn-bubbly px-2.5 py-1 rounded-xl bg-white border border-amber-300 text-amber-900 text-[11px] font-extrabold">🔄 Thử lại</button>
-            <button id="noticeOpenKeyBtn" type="button" class="hidden btn-bubbly px-2.5 py-1 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold">🔑 Cài API Key</button>
+        <!-- Online/Offline Connection Notice Strip (Compact & dismissible) -->
+        <div id="chatOfflineNotice" class="hidden px-2.5 sm:px-4 py-1.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-1.5 text-[11px] font-bold text-amber-950 shrink-0">
+          <span id="chatOfflineNoticeText" class="leading-tight truncate min-w-0"></span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="noticeRetryAiBtn" type="button" class="btn-bubbly btn-compact px-2 rounded-lg bg-white border border-amber-300 text-amber-900 text-[10px] font-extrabold whitespace-nowrap" title="Thử kết nối lại">🔄</button>
+            <button id="noticeOpenKeyBtn" type="button" class="hidden btn-bubbly btn-compact px-2 rounded-lg bg-indigo-600 text-white text-[10px] font-extrabold whitespace-nowrap">🔑 Key</button>
+            <button id="dismissOfflineNoticeBtn" type="button" class="w-6 h-6 rounded-full bg-white/80 border border-amber-200 text-amber-800 text-[11px] font-extrabold flex items-center justify-center shrink-0" aria-label="Ẩn thông báo">✕</button>
           </div>
         </div>
 
         <!-- Messages List -->
-        <div id="chatMessages" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 bg-gradient-to-b from-sky-50/30 to-amber-50/20"></div>
+        <div id="chatMessages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2.5 sm:p-4 space-y-2.5 sm:space-y-3 bg-gradient-to-b from-sky-50/30 to-amber-50/20"></div>
 
         <!-- Live Mic / Recording Status Bar -->
-        <div id="chatMicStatus" class="hidden px-3 py-2 bg-rose-50 border-t border-rose-200 flex items-center justify-between gap-2 shrink-0">
+        <div id="chatMicStatus" class="hidden px-2.5 py-1.5 bg-rose-50 border-t border-rose-200 flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2 min-w-0">
-            <div class="flex items-center gap-1 h-6 shrink-0">
+            <div class="flex items-center gap-1 h-5 shrink-0">
               <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
             </div>
-            <span id="chatMicLiveText" class="text-xs font-extrabold text-rose-800 truncate">Đang nghe bé nói tiếng Anh... Chạm lại Micro để dừng</span>
+            <span id="chatMicLiveText" class="text-[11px] font-extrabold text-rose-800 truncate">Đang nghe bé nói tiếng Anh... Chạm lại Micro để dừng</span>
           </div>
-          <button id="chatMicStopBtn" type="button" class="px-2.5 py-1 rounded-xl bg-rose-500 text-white text-[11px] font-extrabold shrink-0">Dừng</button>
+          <button id="chatMicStopBtn" type="button" class="btn-compact px-2.5 rounded-xl bg-rose-500 text-white text-[11px] font-extrabold shrink-0">Dừng</button>
         </div>
 
         <!-- Quick Replies -->
-        <div id="chatQuickReplies" class="px-3 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
+        <div id="chatQuickReplies" class="px-2.5 py-1.5 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
 
         <!-- Chat Input Bar -->
-        <div class="p-2.5 sm:p-3 bg-white border-t-2 border-amber-100 flex items-center gap-2 shrink-0">
-          <button id="chatMicBtn" type="button" class="btn-bubbly touch-target w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-500 border-2 border-rose-600 text-white text-xl flex items-center justify-center shrink-0" title="Bấm để nói tiếng Anh với Sunny">🎤</button>
-          <input id="chatInput" type="text" placeholder="Nói hoặc gõ tiếng Anh cho Sunny nhé..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl border-2 border-sky-200 focus:border-sky-400 focus:outline-none bg-sky-50/40 text-sm font-bold text-slate-800" autocomplete="off" />
-          <button id="chatSendBtn" type="button" class="btn-bubbly touch-target px-4 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-500 border-2 border-indigo-600 text-white text-sm font-extrabold shrink-0">Gửi ➤</button>
+        <div class="p-2 sm:p-2.5 bg-white border-t-2 border-amber-100 flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="chatMicBtn" type="button" class="btn-bubbly w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-500 border-2 border-rose-600 text-white text-xl flex items-center justify-center shrink-0" title="Bấm để nói tiếng Anh với Sunny">🎤</button>
+          <input id="chatInput" type="text" placeholder="Nói hoặc gõ tiếng Anh..." class="flex-1 min-w-0 h-11 sm:h-12 px-3 rounded-2xl border-2 border-sky-200 focus:border-sky-400 focus:outline-none bg-sky-50/40 text-sm font-bold text-slate-800" autocomplete="off" />
+          <button id="chatSendBtn" type="button" class="btn-bubbly px-3.5 sm:px-4 h-11 sm:h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-500 border-2 border-indigo-600 text-white text-xs sm:text-sm font-extrabold shrink-0 whitespace-nowrap">Gửi ➤</button>
         </div>
       </div>
     </section>
@@ -660,11 +701,11 @@
   <!-- ===================================================== -->
   <!-- MOBILE BOTTOM NAVIGATION BAR                          -->
   <!-- ===================================================== -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t-2 border-amber-200 px-2 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] grid grid-cols-4 gap-1 shadow-lg">
-    <button type="button" data-tab="chat" class="mob-tab-btn py-2 rounded-xl flex flex-col items-center text-[10px] font-extrabold gap-0.5"><span class="text-xl">💬</span><span>Chat AI</span></button>
-    <button type="button" data-tab="vocab" class="mob-tab-btn py-2 rounded-xl flex flex-col items-center text-[10px] font-extrabold gap-0.5"><span class="text-xl">📚</span><span>1000 Từ</span></button>
-    <button type="button" data-tab="studio" class="mob-tab-btn py-2 rounded-xl flex flex-col items-center text-[10px] font-extrabold gap-0.5"><span class="text-xl">🎯</span><span>Phát âm</span></button>
-    <button type="button" data-tab="quiz" class="mob-tab-btn py-2 rounded-xl flex flex-col items-center text-[10px] font-extrabold gap-0.5"><span class="text-xl">🎮</span><span>Đố vui</span></button>
+  <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t-2 border-amber-200 px-2 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] grid grid-cols-4 gap-1 shadow-lg">
+    <button type="button" data-tab="chat" class="mob-tab-btn py-1.5 rounded-xl flex flex-col items-center text-[10px] font-extrabold gap-0.5"><span class="text-lg">💬</span><span>Chat AI</span></button>
+    <button type="button" data-tab="vocab" class="mob-tab-btn py-1.5 rounded-xl flex flex-col items-center text-[10px] font-extrabold gap-0.5"><span class="text-lg">📚</span><span>1000 Từ</span></button>
+    <button type="button" data-tab="studio" class="mob-tab-btn py-1.5 rounded-xl flex flex-col items-center text-[10px] font-extrabold gap-0.5"><span class="text-lg">🎯</span><span>Phát âm</span></button>
+    <button type="button" data-tab="quiz" class="mob-tab-btn py-1.5 rounded-xl flex flex-col items-center text-[10px] font-extrabold gap-0.5"><span class="text-lg">🎮</span><span>Đố vui</span></button>
   </nav>
 
   <!-- ===================================================== -->
@@ -2520,6 +2561,8 @@
       workingGeminiModel: "",
       ttsMode: "unknown", // native | cloud | gemini | none
       lastOfflineWords: [],
+      offlineNoticeDismissed: false,
+      compatDismissed: false,
       // Multi-learner / current active learner mirror
       learners: [makeDefaultLearner()],
       activeLearnerId: "",
@@ -3720,7 +3763,8 @@
     // =====================================================
     // 8. MOBILE IN-APP BROWSER DETECTION & DIAGNOSTICS
     // =====================================================
-    function showCompatBannerMessage(msg) {
+    function showCompatBannerMessage(msg, force = false) {
+      if (!force && state.compatDismissed) return;
       const banner = document.getElementById("mobileCompatBanner");
       const text = document.getElementById("mobileCompatText");
       const copyBtn = document.getElementById("copyAppLinkBtn");
@@ -3758,6 +3802,7 @@
     }
 
     function checkMobileCompatibility() {
+      try { state.compatDismissed = sessionStorage.getItem("sunny_compat_dismissed") === "1"; } catch {}
       const isInApp = isInAppOrWebView();
       const isInsecure = location.protocol === "http:" && !/^(localhost|127\.0\.0\.1)$/i.test(location.hostname);
       const hasSR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -3765,15 +3810,15 @@
 
       if (isInApp) {
         showCompatBannerMessage(
-          "Đang mở trong trình duyệt ứng dụng (Zalo/Gmail/FB...). Loa đã tự bật Cloud dự phòng khi có mạng — để bật Micro chấm phát âm mượt nhất, hãy mở bằng Chrome / Safari!"
+          "Đang mở trong app (Zalo/FB/Gmail) — mở Chrome để bật Micro mượt nhất!"
         );
       } else if (isInsecure) {
         showCompatBannerMessage(
-          "Trang đang mở qua HTTP nên trình duyệt điện thoại sẽ chặn Micro. Hãy dùng HTTPS hoặc mở trên máy tính."
+          "Kết nối HTTP có thể chặn Micro. Hãy mở bằng HTTPS."
         );
       } else if (IS_MOBILE && (!hasSR || !hasTTS)) {
         showCompatBannerMessage(
-          "Trình duyệt này hạn chế Micro hoặc giọng đọc sẵn (loa Cloud tự bật khi có mạng). Mở bằng Chrome / Safari để dùng đầy đủ cả Micro nhé!"
+          "Trình duyệt hạn chế Mic/Loa — nên mở bằng Chrome/Safari!"
         );
       }
     }
@@ -3838,66 +3883,68 @@
 
       if (badge && dot && txt) {
         if (!state.isOnline || state.onlineAiStatus === "offline") {
-          badge.className = "btn-bubbly px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-extrabold flex items-center gap-1.5";
-          dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0";
-          txt.textContent = "Offline (Dự phòng)";
+          badge.className = "btn-bubbly btn-compact px-2 sm:px-2.5 rounded-full bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap";
+          dot.className = "w-2 h-2 rounded-full bg-rose-500 shrink-0";
+          txt.textContent = "Offline";
         } else if (state.onlineAiStatus === "checking") {
-          badge.className = "btn-bubbly px-2.5 py-1 rounded-full bg-sky-100 border border-sky-300 text-sky-900 text-[11px] font-extrabold flex items-center gap-1.5";
-          dot.className = "w-2.5 h-2.5 rounded-full bg-sky-500 dot-pulse shrink-0";
-          txt.textContent = "Đang kết nối AI...";
+          badge.className = "btn-bubbly btn-compact px-2 sm:px-2.5 rounded-full bg-sky-100 border border-sky-300 text-sky-900 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap";
+          dot.className = "w-2 h-2 rounded-full bg-sky-500 dot-pulse shrink-0";
+          txt.textContent = "Đang nối AI...";
         } else if (state.onlineAiStatus === "connected") {
-          badge.className = "btn-bubbly px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-900 text-[11px] font-extrabold flex items-center gap-1.5";
-          dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 dot-pulse shrink-0";
-          txt.textContent = state.webSearchEnabled ? "AI Trực tuyến + Web" : "Gemini AI Trực tuyến";
+          badge.className = "btn-bubbly btn-compact px-2 sm:px-2.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-900 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap";
+          dot.className = "w-2 h-2 rounded-full bg-emerald-500 dot-pulse shrink-0";
+          txt.textContent = state.webSearchEnabled ? "AI + Web" : "Gemini AI";
         } else if (state.onlineAiStatus === "fallback") {
           const needKey = !state.apiKey.trim() || state.lastAiError === "auth";
           badge.className = needKey
-            ? "btn-bubbly px-2.5 py-1 rounded-full bg-sky-50 border border-sky-300 text-sky-900 text-[11px] font-extrabold flex items-center gap-1.5"
-            : "btn-bubbly px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold flex items-center gap-1.5";
+            ? "btn-bubbly btn-compact px-2 sm:px-2.5 rounded-full bg-sky-50 border border-sky-300 text-sky-900 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap"
+            : "btn-bubbly btn-compact px-2 sm:px-2.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap";
           dot.className = needKey
-            ? "w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"
-            : "w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0";
-          txt.textContent = needKey ? "Gia sư Sunny (1.000 từ)" : "Tạm dùng dự phòng";
+            ? "w-2 h-2 rounded-full bg-sky-500 shrink-0"
+            : "w-2 h-2 rounded-full bg-amber-500 shrink-0";
+          txt.textContent = needKey ? "Gia sư 1.000 từ" : "Dự phòng";
         } else {
-          badge.className = "btn-bubbly px-2.5 py-1 rounded-full bg-sky-50 border border-sky-300 text-sky-900 text-[11px] font-extrabold flex items-center gap-1.5";
-          dot.className = "w-2.5 h-2.5 rounded-full bg-sky-500 dot-pulse shrink-0";
-          txt.textContent = "Sẵn sàng AI Trực tuyến";
+          badge.className = "btn-bubbly btn-compact px-2 sm:px-2.5 rounded-full bg-sky-50 border border-sky-300 text-sky-900 text-[11px] font-extrabold flex items-center gap-1 whitespace-nowrap";
+          dot.className = "w-2 h-2 rounded-full bg-sky-500 dot-pulse shrink-0";
+          txt.textContent = "AI Trực tuyến";
         }
       }
 
       if (webBtn) {
         if (!state.isOnline) {
-          webBtn.className = "px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 text-[11px] font-extrabold cursor-not-allowed";
-          webBtn.textContent = "🌐 Web: Tắt";
+          webBtn.className = "btn-compact px-2 sm:px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 text-[11px] font-extrabold cursor-not-allowed whitespace-nowrap";
+          webBtn.textContent = "🌐 Web";
         } else if (state.webSearchEnabled) {
-          webBtn.className = "btn-bubbly px-2.5 py-1 rounded-xl bg-sky-500 border border-sky-600 text-white text-[11px] font-extrabold shadow-sm";
-          webBtn.textContent = "🌐 Web: Bật";
+          webBtn.className = "btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-sky-500 border border-sky-600 text-white text-[11px] font-extrabold shadow-sm whitespace-nowrap";
+          webBtn.textContent = "🌐 Web ✓";
         } else {
-          webBtn.className = "btn-bubbly px-2.5 py-1 rounded-xl bg-white border border-sky-300 text-sky-900 text-[11px] font-extrabold";
-          webBtn.textContent = "🌐 Web: Tắt";
+          webBtn.className = "btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-white border border-sky-300 text-sky-900 text-[11px] font-extrabold whitespace-nowrap";
+          webBtn.textContent = "🌐 Web";
         }
       }
 
       if (chatInput) {
         chatInput.placeholder = (state.isOnline && state.webSearchEnabled)
-          ? "Hỏi Sunny bất kỳ kiến thức mới nào trên Internet..."
-          : "Nói hoặc gõ tiếng Anh cho Sunny nhé...";
+          ? "Hỏi kiến thức mới trên Web..."
+          : "Nói hoặc gõ tiếng Anh...";
       }
 
       if (notice && noticeTxt && retryBtn && keyBtn) {
-        if (!state.isOnline || state.onlineAiStatus === "offline") {
+        if (state.offlineNoticeDismissed) {
+          notice.classList.add("hidden");
+        } else if (!state.isOnline || state.onlineAiStatus === "offline") {
           notice.classList.remove("hidden");
-          noticeTxt.textContent = "📡 Đang mất kết nối Internet — Sunny tạm dùng bộ nhớ 1.000 từ ngoại tuyến và sẽ tự kết nối lại khi có mạng.";
+          noticeTxt.textContent = "📡 Mất mạng — tạm dùng 1.000 từ ngoại tuyến.";
           retryBtn.classList.remove("hidden");
           keyBtn.classList.add("hidden");
         } else if (state.onlineAiStatus === "fallback") {
           notice.classList.remove("hidden");
           if (!state.apiKey.trim()) {
-            noticeTxt.textContent = "💡 Đang dùng Gia sư Sunny cục bộ (1.000 từ an toàn cho bé). Dán Gemini API Key miễn phí nếu muốn bật AI trò chuyện mở rộng & tra cứu Web!";
+            noticeTxt.textContent = "💡 Chế độ 1.000 từ cục bộ • Dán API Key để bật AI mở rộng.";
           } else if (state.lastAiError === "auth") {
-            noticeTxt.textContent = "🔑 Gemini API Key chưa hợp lệ hoặc hết quyền. Vui lòng kiểm tra lại mã khóa trong Cài đặt nhé!";
+            noticeTxt.textContent = "🔑 API Key chưa hợp lệ — hãy kiểm tra trong Cài đặt.";
           } else {
-            noticeTxt.textContent = "⚠️ Chưa kết nối được máy chủ Gemini lúc này — Sunny tạm dùng Gia sư cục bộ 1.000 từ.";
+            noticeTxt.textContent = "⚠️ Chưa nối được Gemini — tạm dùng chế độ cục bộ.";
           }
           retryBtn.classList.remove("hidden");
           keyBtn.classList.remove("hidden");
@@ -4468,10 +4515,10 @@ REPLIES: <3 short English follow-up replies separated by | >`;
           ${replyObj.newWord ? `<div class="text-[11px] font-extrabold text-indigo-700">📌 Từ hay: ${escapeHTML(replyObj.newWord)}</div>` : ""}
           ${sourcesHtml}
           <div class="flex flex-wrap gap-1.5 pt-1">
-            <button type="button" data-chat-speak="${escapeHTML(enText)}" data-rate="0.95" class="btn-bubbly px-2.5 py-1 rounded-xl bg-sky-100 text-sky-900 text-[11px] font-extrabold">🔊 Nghe</button>
-            <button type="button" data-chat-speak="${escapeHTML(enText)}" data-rate="0.65" class="btn-bubbly px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 text-[11px] font-extrabold">🐢 Chậm</button>
-            <button type="button" data-chat-repeat="${escapeHTML(enText)}" class="btn-bubbly px-2.5 py-1 rounded-xl bg-indigo-100 text-indigo-900 text-[11px] font-extrabold">🔁 Lặp 3x</button>
-            <button type="button" data-chat-eval="${escapeHTML(enText)}" data-eval-target="${safeId}" class="btn-bubbly px-2.5 py-1 rounded-xl bg-rose-100 text-rose-900 text-[11px] font-extrabold">🎤 Nhắc lại &amp; chấm</button>
+            <button type="button" data-chat-speak="${escapeHTML(enText)}" data-rate="0.95" class="btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-sky-100 text-sky-900 text-[11px] font-extrabold whitespace-nowrap">🔊 Nghe</button>
+            <button type="button" data-chat-speak="${escapeHTML(enText)}" data-rate="0.65" class="btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-amber-100 text-amber-900 text-[11px] font-extrabold whitespace-nowrap">🐢 Chậm</button>
+            <button type="button" data-chat-repeat="${escapeHTML(enText)}" class="btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-indigo-100 text-indigo-900 text-[11px] font-extrabold whitespace-nowrap">🔁 3x</button>
+            <button type="button" data-chat-eval="${escapeHTML(enText)}" data-eval-target="${safeId}" class="btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-rose-100 text-rose-900 text-[11px] font-extrabold whitespace-nowrap">🎤 <span class="hidden sm:inline">Nhắc lại &amp; </span>Chấm</button>
           </div>
           <div id="${safeId}" class="hidden pt-1"></div>
         </div>`;
@@ -6214,10 +6261,10 @@ REPLIES: <3 short English follow-up replies separated by | >`;
       const acc = getCurrentAccount();
       document.getElementById("hdrStars").textContent = String(state.stars);
       document.getElementById("hdrLearnerAvatar").textContent = l.avatar || "🐻";
-      document.getElementById("hdrLearnerName").textContent = `Xin chào, ${l.name || "Bé Yêu"}!`;
+      document.getElementById("hdrLearnerName").textContent = l.name || "Bé Yêu";
       const groupText = l.group ? ` • ${l.group}` : "";
       document.getElementById("hdrLearnerMeta").textContent = `${l.age} tuổi${groupText} • ${LEVELS[l.level] || LEVELS.starter}`;
-      document.getElementById("hdrDailyGoalText").textContent = `🎯 ${l.dailySpokenCount || 0}/${l.dailyGoal || 10} câu hôm nay`;
+      document.getElementById("hdrDailyGoalText").textContent = `🎯 ${l.dailySpokenCount || 0}/${l.dailyGoal || 10} câu`;
       document.getElementById("chatDailyPill").textContent = `🎯 ${l.dailySpokenCount || 0}/${l.dailyGoal || 10} câu`;
       const pct = Math.min(100, Math.round(((l.dailySpokenCount || 0) / (l.dailyGoal || 10)) * 100));
       document.getElementById("chatDailyBar").style.width = pct + "%";
@@ -6253,12 +6300,19 @@ REPLIES: <3 short English follow-up replies separated by | >`;
       }
 
       const hintBtn = document.getElementById("toggleHintBtn");
-      if (hintBtn) hintBtn.textContent = state.showHint ? "🇻🇳 Gợi ý: Bật" : "🇻🇳 Gợi ý: Tắt";
+      if (hintBtn) {
+        hintBtn.textContent = state.showHint ? "🇻🇳 Gợi ý" : "🇻🇳 Ẩn dịch";
+        hintBtn.className = state.showHint
+          ? "btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold whitespace-nowrap"
+          : "btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-extrabold whitespace-nowrap";
+      }
       setMascotState("idle");
     }
 
     function switchTab(tabId) {
       state.activeTab = tabId;
+      document.body.classList.toggle("chat-view-active", tabId === "chat");
+      if (tabId !== "chat") document.body.classList.remove("chat-kb-open");
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
       const target = document.getElementById(`tab-${tabId}`);
       if (target) target.classList.remove("hidden");
@@ -6269,13 +6323,32 @@ REPLIES: <3 short English follow-up replies separated by | >`;
       });
       document.querySelectorAll(".mob-tab-btn").forEach(b => {
         const a = b.dataset.tab === tabId;
-        b.className = `mob-tab-btn py-2 rounded-xl flex flex-col items-center text-[10px] font-extrabold gap-0.5 ${a ? "bg-amber-100 text-amber-900" : "text-slate-500"}`;
+        b.className = `mob-tab-btn py-1.5 rounded-xl flex flex-col items-center text-[10px] font-extrabold gap-0.5 ${a ? "bg-amber-100 text-amber-900" : "text-slate-500"}`;
       });
 
       if (tabId === "vocab") renderVocabView();
       if (tabId === "studio") renderStudio();
       if (tabId === "quiz") initQuizControls();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (tabId === "chat") {
+        updateAppViewportHeight();
+        const box = document.getElementById("chatMessages");
+        if (box) setTimeout(() => { box.scrollTop = box.scrollHeight; }, 30);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    // Track real visible viewport height (handles mobile soft keyboard cleanly)
+    function updateAppViewportHeight() {
+      const vv = window.visualViewport;
+      const h = vv ? vv.height : window.innerHeight;
+      if (h && h > 200) {
+        document.documentElement.style.setProperty("--app-vh", `${Math.round(h)}px`);
+      }
+      if (state.activeTab === "chat" && IS_MOBILE && vv) {
+        const kbOpen = (window.screen.height - vv.height) > 220 && document.activeElement?.id === "chatInput";
+        document.body.classList.toggle("chat-kb-open", kbOpen);
+      }
     }
 
     function bindEvents() {
@@ -6374,7 +6447,21 @@ REPLIES: <3 short English follow-up replies separated by | >`;
       });
 
       // Mobile compat banner buttons
-      document.getElementById("closeMobileCompatBtn").addEventListener("click", () => document.getElementById("mobileCompatBanner").classList.add("hidden"));
+      document.getElementById("closeMobileCompatBtn").addEventListener("click", () => {
+        state.compatDismissed = true;
+        try { sessionStorage.setItem("sunny_compat_dismissed", "1"); } catch {}
+        document.getElementById("mobileCompatBanner").classList.add("hidden");
+        document.getElementById("mobileCompatBanner").classList.remove("flex");
+      });
+      document.getElementById("dismissOfflineNoticeBtn").addEventListener("click", () => {
+        state.offlineNoticeDismissed = true;
+        document.getElementById("chatOfflineNotice").classList.add("hidden");
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", updateAppViewportHeight);
+        window.visualViewport.addEventListener("scroll", updateAppViewportHeight);
+      }
+      window.addEventListener("resize", updateAppViewportHeight);
       document.getElementById("copyAppLinkBtn").addEventListener("click", () => { copyTextSafe(location.href); showToast("Đã chép liên kết — hãy dán vào Safari/Chrome!", "📋"); });
       document.getElementById("openVoiceDiagFromBannerBtn").addEventListener("click", () => document.getElementById("openSettingsBtn").click());
       const openChromeBtn = document.getElementById("openInChromeBtn");
@@ -6398,12 +6485,14 @@ REPLIES: <3 short English follow-up replies separated by | >`;
         state.isOnline = true;
         state.onlineAiStatus = "ready";
         state.lastAiError = "";
+        state.offlineNoticeDismissed = false;
         updateOnlineUi();
         showToast("Đã có kết nối Internet trở lại!", "🌐");
       });
       window.addEventListener("offline", () => {
         state.isOnline = false;
         state.onlineAiStatus = "offline";
+        state.offlineNoticeDismissed = false;
         updateOnlineUi();
         showToast("Mất kết nối mạng — Sunny tạm chuyển sang ngoại tuyến.", "📡");
       });
@@ -6412,6 +6501,21 @@ REPLIES: <3 short English follow-up replies separated by | >`;
       document.getElementById("chatSendBtn").addEventListener("click", () => {
         const inp = document.getElementById("chatInput");
         if (inp) handleChatSend(inp.value);
+      });
+      document.getElementById("chatInput").addEventListener("focus", () => {
+        if (IS_MOBILE && state.activeTab === "chat") {
+          setTimeout(() => {
+            updateAppViewportHeight();
+            const box = document.getElementById("chatMessages");
+            if (box) box.scrollTop = box.scrollHeight;
+          }, 180);
+        }
+      });
+      document.getElementById("chatInput").addEventListener("blur", () => {
+        setTimeout(() => {
+          document.body.classList.remove("chat-kb-open");
+          updateAppViewportHeight();
+        }, 120);
       });
       document.getElementById("chatInput").addEventListener("keydown", (e) => {
         if (e.key === "Enter" && !e.shiftKey) {
@@ -6442,7 +6546,10 @@ REPLIES: <3 short English follow-up replies separated by | >`;
         state.chatTargetWordId = null;
         resetChatConversation(false);
       });
-      document.getElementById("chatModeBadge").addEventListener("click", () => probeOnlineAi(true));
+      document.getElementById("chatModeBadge").addEventListener("click", () => {
+        state.offlineNoticeDismissed = false;
+        probeOnlineAi(true);
+      });
       document.getElementById("noticeRetryAiBtn").addEventListener("click", () => probeOnlineAi(true));
       document.getElementById("noticeOpenKeyBtn").addEventListener("click", () => document.getElementById("openSettingsBtn").click());
 
@@ -6482,7 +6589,7 @@ REPLIES: <3 short English follow-up replies separated by | >`;
             stopChatMicUI(true);
             showToast(msg, "⚠️", 3800);
             if (/ứng dụng|chưa hỗ trợ|quyền Micro/i.test(msg)) {
-              showCompatBannerMessage(msg);
+              showCompatBannerMessage(msg, true);
             }
             const inp = document.getElementById("chatInput");
             if (inp) inp.focus();
@@ -6676,6 +6783,7 @@ REPLIES: <3 short English follow-up replies separated by | >`;
       await loadAdmin();
       await loadProgress();
       applyFontSize(state.fontSize, false);
+      updateAppViewportHeight();
       loadVoices(0);
       checkMobileCompatibility();
       updateHeaderAndProgressUI();
