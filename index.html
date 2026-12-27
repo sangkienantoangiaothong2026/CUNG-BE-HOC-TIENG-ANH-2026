@@ -194,8 +194,10 @@
   </style>
 </head>
 <body class="selection:bg-amber-200 selection:text-slate-900">
-  <!-- Shared inline audio element for iOS/Android safe playback -->
-  <audio id="sharedAudioEl" playsinline webkit-playsinline class="hidden"></audio>
+  <!-- Shared inline audio element for iOS/Android safe playback (self-recording) -->
+  <audio id="sharedAudioEl" playsinline webkit-playsinline referrerpolicy="no-referrer" class="hidden"></audio>
+  <!-- Dedicated audio element for Cloud TTS fallback (works in Android WebViews without speechSynthesis) -->
+  <audio id="ttsAudioEl" playsinline webkit-playsinline referrerpolicy="no-referrer" class="hidden"></audio>
 
   <!-- Global Loop / Audio Playback Banner -->
   <div id="audioLoopBanner" class="hidden fixed top-2 left-1/2 -translate-x-1/2 z-[95] w-[92%] max-w-md bg-slate-900/95 text-white rounded-2xl px-4 py-2.5 shadow-2xl border-2 border-amber-400 flex items-center justify-between gap-2">
@@ -314,14 +316,15 @@
       </div>
 
       <!-- Mobile In-App Browser / HTTPS Compatibility Banner -->
-      <div id="mobileCompatBanner" class="hidden mt-2 bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-2 shadow-sm items-start sm:items-center justify-between gap-2 text-xs font-bold text-amber-950">
+      <div id="mobileCompatBanner" class="hidden mt-2 bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-2 shadow-sm flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 text-xs font-bold text-amber-950">
         <div class="flex items-start gap-2 min-w-0">
           <span class="text-base shrink-0">📱</span>
           <span id="mobileCompatText" class="leading-snug"></span>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="copyAppLinkBtn" type="button" class="hidden px-2.5 py-1 rounded-xl bg-amber-400 border border-amber-500 text-amber-950 text-[11px] font-extrabold">📋 Chép link</button>
-          <button id="openVoiceDiagFromBannerBtn" type="button" class="px-2.5 py-1 rounded-xl bg-white border border-amber-300 text-amber-900 text-[11px] font-extrabold">🩺 Kiểm tra</button>
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <a id="openInChromeBtn" href="#" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-500 border border-emerald-600 text-white text-[11px] font-extrabold whitespace-nowrap">🚀 Mở Chrome</a>
+          <button id="copyAppLinkBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-400 border border-amber-500 text-amber-950 text-[11px] font-extrabold whitespace-nowrap">📋 Chép link</button>
+          <button id="openVoiceDiagFromBannerBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-[11px] font-extrabold whitespace-nowrap">🩺 Kiểm tra</button>
           <button id="closeMobileCompatBtn" type="button" class="w-9 h-9 rounded-full bg-white/80 border border-amber-200 text-amber-700 text-sm font-extrabold">✕</button>
         </div>
       </div>
@@ -525,30 +528,41 @@
 
             <!-- Repeat-Listening Controller -->
             <div class="p-3 rounded-2xl bg-amber-50/90 border-2 border-amber-200 space-y-2.5">
+              <!-- Row 1: Repeat counts -->
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[11px] font-extrabold text-amber-950 mr-1">🔁 Số lần lặp:</span>
-                <button type="button" data-repeat="1" class="repeat-opt-btn px-2.5 py-1 rounded-xl border text-xs font-extrabold">1x</button>
-                <button type="button" data-repeat="3" class="repeat-opt-btn px-2.5 py-1 rounded-xl border text-xs font-extrabold">3x</button>
-                <button type="button" data-repeat="5" class="repeat-opt-btn px-2.5 py-1 rounded-xl border text-xs font-extrabold">5x</button>
-                <button type="button" data-repeat="999" class="repeat-opt-btn px-2.5 py-1 rounded-xl border text-xs font-extrabold">∞</button>
-                <span class="text-[11px] font-extrabold text-amber-950 ml-1">🐢 Tốc độ:</span>
-                <select id="studioRateSelect" class="px-2 py-1 rounded-xl border border-amber-300 bg-white text-xs font-extrabold">
-                  <option value="0.5">0.5x</option>
-                  <option value="0.65" selected>0.65x</option>
-                  <option value="0.85">0.85x</option>
-                  <option value="1">1.0x</option>
-                </select>
-                <span class="text-[11px] font-extrabold text-amber-950 ml-1">⏱️ Nghỉ:</span>
-                <select id="studioGapSelect" class="px-2 py-1 rounded-xl border border-amber-300 bg-white text-xs font-extrabold">
-                  <option value="1000">1s</option>
-                  <option value="1500" selected>1.5s</option>
-                  <option value="2500">2.5s</option>
-                </select>
+                <span class="text-[11px] font-extrabold text-amber-950 mr-0.5 whitespace-nowrap">🔁 Số lần lặp:</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-repeat="1" class="repeat-opt-btn px-2.5 py-1 rounded-xl border text-xs font-extrabold whitespace-nowrap">1x</button>
+                  <button type="button" data-repeat="3" class="repeat-opt-btn px-2.5 py-1 rounded-xl border text-xs font-extrabold whitespace-nowrap">3x</button>
+                  <button type="button" data-repeat="5" class="repeat-opt-btn px-2.5 py-1 rounded-xl border text-xs font-extrabold whitespace-nowrap">5x</button>
+                  <button type="button" data-repeat="999" class="repeat-opt-btn px-2.5 py-1 rounded-xl border text-xs font-extrabold whitespace-nowrap">∞</button>
+                </div>
               </div>
-              <div class="flex flex-wrap gap-2">
-                <button id="studioPlayBtn" type="button" class="btn-bubbly flex-1 min-w-[125px] px-3 py-2.5 rounded-2xl bg-sky-500 border-2 border-sky-600 text-white text-xs font-extrabold">🔊 Nghe chuẩn</button>
-                <button id="studioPlaySlowBtn" type="button" class="btn-bubbly flex-1 min-w-[125px] px-3 py-2.5 rounded-2xl bg-amber-400 border-2 border-amber-500 text-amber-950 text-xs font-extrabold">🐢 Nghe chậm</button>
-                <button id="studioLoopBtn" type="button" class="btn-bubbly flex-1 min-w-[125px] px-3 py-2.5 rounded-2xl bg-indigo-500 border-2 border-indigo-600 text-white text-xs font-extrabold">🔁 Đọc lặp</button>
+              <!-- Row 2: Speed & Pause aligned evenly on mobile -->
+              <div class="grid grid-cols-2 gap-2">
+                <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/85 border border-amber-200 text-[11px] font-extrabold text-amber-950 min-w-0">
+                  <span class="whitespace-nowrap">🐢 Tốc độ</span>
+                  <select id="studioRateSelect" class="px-1.5 py-0.5 rounded-lg border border-amber-300 bg-white text-xs font-extrabold shrink-0">
+                    <option value="0.5">0.5x</option>
+                    <option value="0.65" selected>0.65x</option>
+                    <option value="0.85">0.85x</option>
+                    <option value="1">1.0x</option>
+                  </select>
+                </label>
+                <label class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/85 border border-amber-200 text-[11px] font-extrabold text-amber-950 min-w-0">
+                  <span class="whitespace-nowrap">⏱️ Nghỉ</span>
+                  <select id="studioGapSelect" class="px-1.5 py-0.5 rounded-lg border border-amber-300 bg-white text-xs font-extrabold shrink-0">
+                    <option value="1000">1s</option>
+                    <option value="1500" selected>1.5s</option>
+                    <option value="2500">2.5s</option>
+                  </select>
+                </label>
+              </div>
+              <!-- Row 3: Action buttons without awkward text wrapping -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button id="studioPlayBtn" type="button" class="btn-bubbly px-2.5 py-2.5 rounded-2xl bg-sky-500 border-2 border-sky-600 text-white text-xs font-extrabold whitespace-nowrap">🔊 Nghe chuẩn</button>
+                <button id="studioPlaySlowBtn" type="button" class="btn-bubbly px-2.5 py-2.5 rounded-2xl bg-amber-400 border-2 border-amber-500 text-amber-950 text-xs font-extrabold whitespace-nowrap">🐢 Nghe chậm</button>
+                <button id="studioLoopBtn" type="button" class="col-span-2 sm:col-span-1 btn-bubbly px-2.5 py-2.5 rounded-2xl bg-indigo-500 border-2 border-indigo-600 text-white text-xs font-extrabold whitespace-nowrap">🔁 Đọc lặp</button>
               </div>
             </div>
           </div>
@@ -561,6 +575,14 @@
             <div id="studioMicHint" class="text-xs font-extrabold text-rose-900">Chạm Micro để đọc &amp; Sunny chấm điểm ngay!</div>
             <div id="studioWaveBox" class="hidden flex items-center gap-1.5 h-7">
               <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+            </div>
+            <!-- Inline Mic Fallback Box (shown when WebView/browser blocks SpeechRecognition) -->
+            <div id="studioMicFallbackBox" class="hidden w-full p-2.5 rounded-2xl bg-white/95 border-2 border-amber-300 text-left space-y-2">
+              <div id="studioMicFallbackText" class="text-[11px] font-bold text-amber-950 leading-snug"></div>
+              <div class="flex flex-wrap gap-1.5">
+                <a id="studioOpenChromeBtn" href="#" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-500 border border-emerald-600 text-white text-[11px] font-extrabold whitespace-nowrap">🚀 Mở bằng Chrome</a>
+                <button id="studioCopyLinkBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-400 border border-amber-500 text-amber-950 text-[11px] font-extrabold whitespace-nowrap">📋 Chép link</button>
+              </div>
             </div>
             <div class="flex flex-wrap justify-center gap-2 w-full">
               <button id="studioSelfRecBtn" type="button" class="btn-bubbly px-3 py-2 rounded-xl bg-white border-2 border-rose-300 text-rose-900 text-xs font-extrabold">🎙️ Ghi âm tự nghe lại</button>
@@ -727,8 +749,12 @@
             <h4 class="text-xs font-extrabold text-indigo-950">🤖 Kết nối Gemini AI Trực tuyến</h4>
             <button id="settingsTestAiBtn" type="button" class="btn-bubbly px-2.5 py-1 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold">🔌 Kiểm tra AI</button>
           </div>
-          <p class="text-[11px] font-bold text-indigo-800">Khi có Internet trong cửa sổ xem trước, Chatbot <b>tự động trò chuyện trực tuyến với Gemini AI</b> (không cần nhập key). Nếu bạn tải tệp HTML về chạy riêng mà cần cấp quyền trực tiếp, có thể dán Gemini API Key bên dưới. Khi mất mạng, Sunny tự chuyển về chế độ ngoại tuyến thông minh.</p>
-          <input id="apiKeyInput" type="password" placeholder="Tùy chọn: Dán Gemini API Key (để trống nếu dùng tự động)..." class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-xs font-bold" />
+          <p class="text-[11px] font-bold text-indigo-800 leading-relaxed">
+            Khi chạy trên GitHub Pages hoặc tệp HTML độc lập, trình duyệt cần <b>Gemini API Key miễn phí</b> để gọi AI trực tuyến. Bạn có thể lấy mã miễn phí tại
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="underline text-sky-700 font-extrabold">aistudio.google.com/apikey</a>
+            và dán vào ô dưới (mã chỉ lưu trên máy bạn). Nếu để trống, Sunny vẫn trò chuyện bằng <b>Gia sư Thông minh cục bộ 1.000 từ</b> an toàn cho bé!
+          </p>
+          <input id="apiKeyInput" type="password" placeholder="Dán Gemini API Key (AIza...) để bật AI trực tuyến..." class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-xs font-bold" />
           <div id="settingsAiStatusText" class="text-[11px] font-extrabold text-indigo-900"></div>
         </div>
 
@@ -2491,6 +2517,9 @@
       webSearchEnabled: false,
       lastAiError: "",
       aiReplyPending: false,
+      workingGeminiModel: "",
+      ttsMode: "unknown", // native | cloud | gemini | none
+      lastOfflineWords: [],
       // Multi-learner / current active learner mirror
       learners: [makeDefaultLearner()],
       activeLearnerId: "",
@@ -2767,129 +2796,164 @@
     }
 
     // =====================================================
-    // 5. FEEDBACK HELPERS (Sound FX, Confetti, Toast, Mascot, Font)
+    // 5. SOUND EFFECTS, CONFETTI, TOAST, MASCOT & ACCESSIBILITY
     // =====================================================
     let _audioCtx = null;
+
     function getAudioCtx() {
       try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        if (!_audioCtx) _audioCtx = new AC();
-        if (_audioCtx.state === "suspended") _audioCtx.resume().catch(() => {});
+        if (!_audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) _audioCtx = new AC();
+        }
+        if (_audioCtx && _audioCtx.state === "suspended") {
+          _audioCtx.resume().catch(() => {});
+        }
         return _audioCtx;
-      } catch { return null; }
+      } catch {
+        return null;
+      }
     }
 
-    function playSfx(type = "ding") {
+    function playSfx(type = "pop") {
       const ctx = getAudioCtx();
       if (!ctx) return;
       try {
         const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        if (type === "ding") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(660, now);
-          osc.frequency.exponentialRampToValueAtTime(990, now + 0.14);
-          gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-          osc.start(now); osc.stop(now + 0.26);
-        } else if (type === "win") {
-          osc.type = "triangle";
-          [523, 659, 784, 1046].forEach((f, i) => osc.frequency.setValueAtTime(f, now + i * 0.08));
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-          osc.start(now); osc.stop(now + 0.46);
+        const playTone = (freq, startOffset, dur, gainVal = 0.08, wave = "sine") => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.001, now + startOffset);
+          gain.gain.linearRampToValueAtTime(gainVal, now + startOffset + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + dur + 0.02);
+        };
+        if (type === "win") {
+          playTone(523.25, 0, 0.14, 0.09, "triangle");
+          playTone(659.25, 0.1, 0.14, 0.09, "triangle");
+          playTone(783.99, 0.2, 0.22, 0.1, "triangle");
         } else if (type === "oops") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(240, now);
-          osc.frequency.exponentialRampToValueAtTime(160, now + 0.2);
-          gain.gain.setValueAtTime(0.09, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-          osc.start(now); osc.stop(now + 0.23);
+          playTone(280, 0, 0.14, 0.07, "sine");
+          playTone(220, 0.12, 0.2, 0.07, "sine");
+        } else if (type === "ding") {
+          playTone(880, 0, 0.16, 0.06, "sine");
         } else {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(520, now);
-          gain.gain.setValueAtTime(0.09, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-          osc.start(now); osc.stop(now + 0.11);
+          playTone(600, 0, 0.08, 0.05, "sine");
         }
       } catch {}
     }
 
     function burstConfetti(count = 24) {
-      const colors = ["#F59E0B", "#0EA5E9", "#10B981", "#F43F5E", "#8B5CF6", "#FDE047"];
+      const colors = ["#F59E0B", "#0EA5E9", "#10B981", "#F43F5E", "#8B5CF6", "#FACC15"];
       for (let i = 0; i < count; i++) {
         const el = document.createElement("div");
         el.className = "confetti-piece";
-        el.style.left = Math.random() * 100 + "vw";
+        el.style.left = `${Math.random() * 100}vw`;
         el.style.background = colors[i % colors.length];
-        el.style.animationDuration = (1.3 + Math.random() * 0.9) + "s";
-        el.style.animationDelay = (Math.random() * 0.25) + "s";
+        el.style.animationDuration = `${1.3 + Math.random() * 1.1}s`;
+        el.style.animationDelay = `${Math.random() * 0.25}s`;
+        el.style.transform = `rotate(${Math.random() * 360}deg)`;
         document.body.appendChild(el);
-        setTimeout(() => el.remove(), 2500);
+        setTimeout(() => { try { el.remove(); } catch {} }, 2700);
       }
     }
 
-    function showToast(msg, icon = "✨", ms = 2800) {
+    function showToast(message, icon = "☀️", duration = 2600) {
       const wrap = document.getElementById("toastWrap");
       if (!wrap) return;
       const el = document.createElement("div");
-      el.className = "pointer-events-auto flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-900/95 text-white text-xs font-extrabold shadow-xl border border-amber-400/50 transition-all";
-      el.innerHTML = `<span class="text-base shrink-0">${icon}</span><span>${escapeHTML(msg)}</span>`;
+      el.className = "pointer-events-auto flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-900/95 text-white border-2 border-amber-400 shadow-xl text-xs font-extrabold transition-all duration-200";
+      el.innerHTML = `<span class="text-base shrink-0">${escapeHTML(icon)}</span><span class="leading-snug">${escapeHTML(message)}</span>`;
       wrap.appendChild(el);
-      setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(8px)"; setTimeout(() => el.remove(), 220); }, ms);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => { try { el.remove(); } catch {} }, 220);
+      }, duration);
     }
 
+    // Iframe-safe clipboard helper
     function copyTextSafe(text) {
       try {
         const ta = document.createElement("textarea");
-        ta.value = text;
+        ta.value = String(text ?? "");
+        ta.setAttribute("readonly", "");
         ta.style.position = "fixed";
         ta.style.left = "-9999px";
         document.body.appendChild(ta);
-        ta.focus();
         ta.select();
-        const ok = document.execCommand("copy");
-        ta.remove();
-        return ok;
-      } catch { return false; }
+        ta.setSelectionRange(0, ta.value.length);
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch {}
     }
 
     function setMascotState(mode = "idle") {
       const wrap = document.getElementById("mascotWrap");
       const face = document.getElementById("mascotFace");
       const status = document.getElementById("mascotStatusText");
-      if (!wrap || !face || !status) return;
-      wrap.classList.remove("mascot-idle", "mascot-celebrate");
-      if (mode === "listening") {
-        wrap.classList.add("mascot-idle");
-        face.innerHTML = `<circle cx="38" cy="45" r="5" fill="#1E293B"/><circle cx="62" cy="45" r="5" fill="#1E293B"/><ellipse cx="50" cy="61" rx="7" ry="6" fill="#F43F5E"/>`;
-        status.textContent = "🎤 Sunny đang lắng nghe bé...";
-      } else if (mode === "thinking") {
-        wrap.classList.add("mascot-idle");
-        face.innerHTML = `<circle cx="39" cy="46" r="3.8" fill="#1E293B"/><circle cx="61" cy="46" r="3.8" fill="#1E293B"/><path d="M40 60 L60 58" stroke="#92400E" stroke-width="3.5" stroke-linecap="round"/>`;
-        status.textContent = "🤔 Sunny đang suy nghĩ...";
-      } else if (mode === "talking") {
-        wrap.classList.add("mascot-idle");
-        face.innerHTML = `<circle cx="39" cy="45" r="4.2" fill="#1E293B"/><circle cx="61" cy="45" r="4.2" fill="#1E293B"/><ellipse cx="50" cy="60" rx="8" ry="6" fill="#92400E"/><ellipse cx="50" cy="62" rx="5" ry="3" fill="#FDA4AF"/>`;
-        status.textContent = "🔊 Sunny đang đọc mẫu...";
-      } else if (mode === "celebrating") {
-        wrap.classList.add("mascot-celebrate");
-        face.innerHTML = `<path d="M33 46 Q39 39 45 46" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/><path d="M55 46 Q61 39 67 46" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/><path d="M36 56 Q50 74 64 56 Z" fill="#F43F5E" stroke="#92400E" stroke-width="2.5"/>`;
-        status.textContent = "🎉 Giỏi lắm! Tuyệt vời!";
-        setTimeout(() => setMascotState("idle"), 2300);
-      } else {
-        wrap.classList.add("mascot-idle");
-        face.innerHTML = `<circle cx="39" cy="46" r="4.2" fill="#1E293B"/><circle cx="40.5" cy="44.5" r="1.4" fill="#FFFFFF"/><circle cx="61" cy="46" r="4.2" fill="#1E293B"/><circle cx="62.5" cy="44.5" r="1.4" fill="#FFFFFF"/><path d="M38 58 Q50 69 62 58" fill="none" stroke="#92400E" stroke-width="3.5" stroke-linecap="round"/>`;
-        const l = getActiveLearner();
-        status.textContent = `Gia sư AI của ${l.name} • ${VOCAB_LIST.length.toLocaleString("vi-VN")} từ`;
+      if (wrap) {
+        wrap.classList.remove("mascot-idle", "mascot-celebrate");
+        wrap.classList.add(mode === "celebrating" ? "mascot-celebrate" : "mascot-idle");
+      }
+      if (face) {
+        const faces = {
+          idle: `<circle cx="39" cy="46" r="4.2" fill="#1E293B"/><circle cx="40.5" cy="44.5" r="1.4" fill="#FFFFFF"/><circle cx="61" cy="46" r="4.2" fill="#1E293B"/><circle cx="62.5" cy="44.5" r="1.4" fill="#FFFFFF"/><path d="M38 58 Q50 69 62 58" fill="none" stroke="#92400E" stroke-width="3.5" stroke-linecap="round"/>`,
+          talking: `<circle cx="39" cy="46" r="4.2" fill="#1E293B"/><circle cx="40.5" cy="44.5" r="1.4" fill="#FFFFFF"/><circle cx="61" cy="46" r="4.2" fill="#1E293B"/><circle cx="62.5" cy="44.5" r="1.4" fill="#FFFFFF"/><ellipse cx="50" cy="61" rx="8" ry="6.5" fill="#EA580C" stroke="#92400E" stroke-width="2.5"/>`,
+          listening: `<circle cx="39" cy="45" r="4.8" fill="#0F172A"/><circle cx="41" cy="43.5" r="1.6" fill="#FFFFFF"/><circle cx="61" cy="45" r="4.8" fill="#0F172A"/><circle cx="63" cy="43.5" r="1.6" fill="#FFFFFF"/><circle cx="50" cy="61" r="4.5" fill="#F43F5E"/>`,
+          thinking: `<circle cx="39" cy="44" r="4" fill="#1E293B"/><circle cx="61" cy="44" r="4" fill="#1E293B"/><path d="M41 61 Q50 58 59 61" fill="none" stroke="#92400E" stroke-width="3.2" stroke-linecap="round"/>`,
+          celebrating: `<path d="M34 46 Q39 40 44 46" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/><path d="M56 46 Q61 40 66 46" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/><path d="M36 57 Q50 74 64 57 Z" fill="#F43F5E" stroke="#92400E" stroke-width="2.5"/>`
+        };
+        face.innerHTML = faces[mode] || faces.idle;
+      }
+      if (status) {
+        const labels = {
+          idle: "Gia sư AI 1.000 từ giao tiếp cho bé",
+          talking: "Sunny đang đọc tiếng Anh cho bé nghe...",
+          listening: "Sunny đang lắng nghe giọng bé...",
+          thinking: "Sunny đang nghĩ câu trả lời siêu hay...",
+          celebrating: "Tuyệt vời quá! Bé giỏi nhất luôn!"
+        };
+        status.textContent = labels[mode] || labels.idle;
       }
     }
 
-    function applyFontSize(size, announce = false) {
+    function addStars(n = 1) {
+      const l = getActiveLearner();
+      state.stars = (state.stars || 0) + Number(n || 0);
+      l.stars = state.stars;
+      saveProgress();
+      updateHeaderAndProgressUI();
+    }
+
+    function recordSpokenSentence() {
+      const l = getActiveLearner();
+      const today = todayISO();
+      if (l.dailySpokenDate !== today) {
+        l.dailySpokenDate = today;
+        l.dailySpokenCount = 0;
+      }
+      l.dailySpokenCount = (l.dailySpokenCount || 0) + 1;
+      if (l.lastActiveDate !== today) {
+        l.streak = (l.streak || 0) + 1;
+        l.lastActiveDate = today;
+      }
+      const goal = l.dailyGoal || 10;
+      if (l.dailySpokenCount === goal) {
+        burstConfetti(28);
+        playSfx("win");
+        showToast(`Chúc mừng ${l.name} hoàn thành mục tiêu ${goal} câu hôm nay!`, "🎉", 3800);
+      }
+      saveProgress();
+      updateHeaderAndProgressUI();
+    }
+
+    function applyFontSize(size, notify = false) {
       const valid = FONT_SIZE_PRESETS[size] ? size : "large";
       state.fontSize = valid;
       document.documentElement.setAttribute("data-font-size", valid);
@@ -2901,60 +2965,115 @@
       document.querySelectorAll(".settings-font-btn").forEach(btn => {
         const active = btn.dataset.fontSizeOpt === valid;
         btn.className = active
-          ? "settings-font-btn btn-bubbly py-2 px-2 rounded-xl border-2 border-amber-500 bg-amber-400 text-amber-950 text-xs font-extrabold shadow-sm"
-          : "settings-font-btn btn-bubbly py-2 px-2 rounded-xl border-2 border-amber-200 bg-white text-slate-700 text-xs font-extrabold hover:bg-amber-100";
+          ? "settings-font-btn btn-bubbly py-2 px-2 rounded-xl border-2 border-amber-500 bg-amber-400 text-amber-950 text-xs font-extrabold"
+          : "settings-font-btn btn-bubbly py-2 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-extrabold";
       });
-      if (announce) showToast(`Đã đổi cỡ chữ: ${preset.label}`, "🔠");
+      if (notify) showToast(`Đã đổi cỡ chữ sang mức: ${preset.label}`, "🔠", 1800);
     }
 
     function cycleFontSize() {
       const order = ["normal", "large", "xlarge"];
-      const next = order[(order.indexOf(state.fontSize) + 1) % order.length];
+      const idx = order.indexOf(state.fontSize);
+      const next = order[(idx + 1) % order.length];
       applyFontSize(next, true);
       saveProgress();
     }
 
-    function addStars(n = 1) {
-      state.stars += n;
-      updateHeaderAndProgressUI();
-      saveProgress();
+    function showTypingIndicator(isWeb = false) {
+      removeTypingIndicator();
+      const box = document.getElementById("chatMessages");
+      if (!box) return;
+      const row = document.createElement("div");
+      row.id = "chatTypingIndicator";
+      row.className = "flex items-start gap-2";
+      row.innerHTML = `
+        <div class="w-10 h-10 rounded-full bg-yellow-300 border-2 border-amber-500 flex items-center justify-center text-xl shrink-0 shadow-sm">☀️</div>
+        <div class="bg-white border-2 border-sky-200 rounded-2xl rounded-tl-md px-3.5 py-2.5 shadow-sm flex items-center gap-2">
+          <span class="text-xs font-extrabold text-sky-900">${isWeb ? "🌐 Sunny đang tra cứu Web..." : "Sunny đang trả lời..."}</span>
+          <span class="flex items-center gap-1"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></span>
+        </div>`;
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
     }
 
-    function recordSpokenSentence() {
-      const l = getActiveLearner();
-      if (l.dailySpokenDate !== todayISO()) {
-        l.dailySpokenDate = todayISO();
-        l.dailySpokenCount = 0;
+    function removeTypingIndicator() {
+      const el = document.getElementById("chatTypingIndicator");
+      if (el) { try { el.remove(); } catch {} }
+    }
+
+    async function probeOnlineAi(showToastResult = false) {
+      if (navigator.onLine === false) {
+        state.isOnline = false;
+        state.onlineAiStatus = "offline";
+        state.lastAiError = "offline";
+        updateOnlineUi();
+        if (showToastResult) showToast("Thiết bị đang mất mạng Internet.", "📡");
+        return false;
       }
-      const prev = l.dailySpokenCount || 0;
-      l.dailySpokenCount = prev + 1;
-      if (l.dailySpokenCount === l.dailyGoal) {
-        burstConfetti(35);
-        playSfx("win");
-        addStars(3);
-        showToast(`Chúc mừng ${l.name} đã hoàn thành mục tiêu ${l.dailyGoal} câu hôm nay! (+3⭐)`, "🏆", 4200);
+      state.isOnline = true;
+      state.onlineAiStatus = "checking";
+      updateOnlineUi();
+      const res = await callGeminiChatJSON(
+        [{ role: "user", parts: [{ text: "Say a 3-word happy greeting." }] }],
+        "Return JSON with english, vietnamese, and quickReplies (3 short English answers)."
+      );
+      if (res.ok) {
+        if (showToastResult) showToast(`Đã kết nối Gemini AI trực tuyến (${state.workingGeminiModel || "sẵn sàng"})!`, "✅", 3200);
+        return true;
       }
-      updateHeaderAndProgressUI();
-      saveProgress();
+      if (showToastResult) {
+        const msg = !state.apiKey.trim()
+          ? "Chưa nhập Gemini API Key — đang dùng Gia sư Sunny cục bộ 1.000 từ."
+          : state.lastAiError === "auth"
+            ? "API Key chưa hợp lệ hoặc chưa được cấp quyền. Hãy kiểm tra lại trong Cài đặt!"
+            : "Chưa kết nối được máy chủ Gemini lúc này.";
+        showToast(msg, state.apiKey.trim() ? "⚠️" : "💡", 3600);
+      }
+      return false;
     }
 
     // =====================================================
-    // 6. AUDIO PLAYER (Mobile-Safe TTS, Repeat Loops, Optional Gemini TTS)
+    // 6. AUDIO PLAYER (Mobile-Safe TTS, Cloud Fallback for WebView, Repeat Loops)
     // =====================================================
     let _voices = [];
     let _loopToken = 0;
     let _loopTimer = null;
     let _audioUnlocked = false;
+    let _cancelActiveTts = null;
+    let _ttsErrorToastAt = 0;
+    const _dictAudioCache = {};
     window._activeUtterance = null;
+
+    function isAndroidDevice() {
+      return /Android/i.test(navigator.userAgent || "");
+    }
+
+    function isInAppOrWebView() {
+      const ua = navigator.userAgent || "";
+      // Catch Zalo, Facebook, Messenger, Instagram, TikTok, Line, Telegram, Gmail, Google App & generic Android WebView ("; wv)")
+      return /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|TikTok|Line\/|Telegram|Gmail|GSA\/|; wv\)|WebView/i.test(ua) ||
+             (isAndroidDevice() && /Version\/\d+\.\d+.*Chrome/i.test(ua));
+    }
+
+    function getAndroidChromeIntentUrl() {
+      const hostPath = location.href.replace(/^https?:\/\//i, "");
+      const scheme = location.protocol === "http:" ? "http" : "https";
+      return `intent://${hostPath}#Intent;scheme=${scheme};package=com.android.chrome;end`;
+    }
 
     function unlockMobileAudio() {
       if (_audioUnlocked) return;
       _audioUnlocked = true;
       getAudioCtx();
-      try {
-        const el = document.getElementById("sharedAudioEl");
-        if (el) { el.muted = true; el.play().catch(() => {}).finally(() => { el.muted = false; }); }
-      } catch {}
+      ["sharedAudioEl", "ttsAudioEl"].forEach(id => {
+        try {
+          const el = document.getElementById(id);
+          if (el && el.paused && !el.currentSrc) {
+            el.muted = true;
+            el.play().catch(() => {}).finally(() => { el.muted = false; });
+          }
+        } catch {}
+      });
       try { if (window.speechSynthesis) window.speechSynthesis.getVoices(); } catch {}
     }
     window.addEventListener("touchstart", unlockMobileAudio, { passive: true, once: true });
@@ -2996,14 +3115,155 @@
     function stopAllAudio() {
       _loopToken++;
       if (_loopTimer) { clearTimeout(_loopTimer); _loopTimer = null; }
+      if (_cancelActiveTts) {
+        const cancelFn = _cancelActiveTts;
+        _cancelActiveTts = null;
+        try { cancelFn(); } catch {}
+      }
       try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch {}
-      try {
-        const el = document.getElementById("sharedAudioEl");
-        if (el) { el.pause(); el.currentTime = 0; }
-      } catch {}
+      ["sharedAudioEl", "ttsAudioEl"].forEach(id => {
+        try {
+          const el = document.getElementById(id);
+          if (el) { el.pause(); el.currentTime = 0; }
+        } catch {}
+      });
       const banner = document.getElementById("audioLoopBanner");
       if (banner) banner.classList.add("hidden");
       setMascotState("idle");
+    }
+
+    function splitTtsChunks(text, maxLen = 155) {
+      const cleaned = String(text || "").replace(/\s+/g, " ").trim();
+      if (!cleaned) return [];
+      if (cleaned.length <= maxLen) return [cleaned];
+      const parts = cleaned.match(/[^.!?,;]+[.!?,;]?/g) || [cleaned];
+      const chunks = [];
+      let cur = "";
+      for (const p of parts) {
+        const piece = p.trim();
+        if (!piece) continue;
+        if ((cur + " " + piece).trim().length <= maxLen) {
+          cur = (cur + " " + piece).trim();
+        } else {
+          if (cur) chunks.push(cur);
+          if (piece.length <= maxLen) {
+            cur = piece;
+          } else {
+            const words = piece.split(" ");
+            cur = "";
+            for (const wd of words) {
+              if ((cur + " " + wd).trim().length <= maxLen) cur = (cur + " " + wd).trim();
+              else { if (cur) chunks.push(cur); cur = wd; }
+            }
+          }
+        }
+      }
+      if (cur) chunks.push(cur);
+      return chunks;
+    }
+
+    function playUrlOnTtsAudio(url, rate, myToken) {
+      return new Promise(resolve => {
+        if (myToken !== _loopToken) return resolve(false);
+        const el = document.getElementById("ttsAudioEl");
+        if (!el || !url) return resolve(false);
+
+        const clampedRate = Math.max(0.5, Math.min(1.35, Number(rate) || 0.9));
+        let done = false;
+        let timer = null;
+
+        const finish = (ok) => {
+          if (done) return;
+          done = true;
+          if (timer) clearTimeout(timer);
+          if (_cancelActiveTts === cancelMe) _cancelActiveTts = null;
+          el.onended = null;
+          el.onerror = null;
+          el.onloadedmetadata = null;
+          el.onplaying = null;
+          resolve(ok);
+        };
+        const cancelMe = () => {
+          try { el.pause(); el.currentTime = 0; } catch {}
+          finish(false);
+        };
+        const applyRate = () => {
+          try {
+            el.playbackRate = clampedRate;
+            el.preservesPitch = true;
+            el.mozPreservesPitch = true;
+            el.webkitPreservesPitch = true;
+          } catch {}
+        };
+
+        _cancelActiveTts = cancelMe;
+        try {
+          el.pause();
+          el.referrerPolicy = "no-referrer";
+          el.src = url;
+          applyRate();
+          el.onloadedmetadata = applyRate;
+          el.onplaying = applyRate;
+          el.onended = () => finish(true);
+          el.onerror = () => finish(false);
+          timer = setTimeout(() => finish(false), 12000);
+          const p = el.play();
+          if (p && typeof p.catch === "function") p.catch(() => finish(false));
+        } catch {
+          finish(false);
+        }
+      });
+    }
+
+    async function fetchDictionaryAudioUrl(word) {
+      const w = String(word || "").trim().toLowerCase();
+      if (!w || w.includes(" ") || w.length > 30) return "";
+      if (Object.prototype.hasOwnProperty.call(_dictAudioCache, w)) return _dictAudioCache[w];
+      try {
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(w)}`);
+        if (!res.ok) { _dictAudioCache[w] = ""; return ""; }
+        const data = await res.json();
+        const phonetics = Array.isArray(data?.[0]?.phonetics) ? data[0].phonetics : [];
+        const us = phonetics.find(p => p.audio && /-us\.mp3/i.test(p.audio));
+        const any = phonetics.find(p => p.audio && /^https:\/\//i.test(p.audio));
+        const url = (us?.audio || any?.audio || "");
+        _dictAudioCache[w] = /^https:\/\//i.test(url) ? url : "";
+        return _dictAudioCache[w];
+      } catch {
+        return "";
+      }
+    }
+
+    async function speakWithCloudTts(text, rate, myToken) {
+      if (!state.isOnline || myToken !== _loopToken) return false;
+      const chunks = splitTtsChunks(text, 155);
+      if (!chunks.length) return false;
+
+      let playedAll = true;
+      for (const chunk of chunks) {
+        if (myToken !== _loopToken) return false;
+        const q = encodeURIComponent(chunk);
+        const candidates = [
+          `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=en&q=${q}`,
+          `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${q}`
+        ];
+        let ok = false;
+        for (const u of candidates) {
+          if (myToken !== _loopToken) return false;
+          ok = await playUrlOnTtsAudio(u, rate, myToken);
+          if (ok) break;
+        }
+        // Extra backup for single vocabulary words using real human MP3 from Free Dictionary API
+        if (!ok && myToken === _loopToken && chunks.length === 1 && !chunk.includes(" ")) {
+          const dictUrl = await fetchDictionaryAudioUrl(chunk);
+          if (dictUrl && myToken === _loopToken) {
+            ok = await playUrlOnTtsAudio(dictUrl, rate, myToken);
+          }
+        }
+        if (!ok) { playedAll = false; break; }
+      }
+      if (playedAll) state.ttsMode = "cloud";
+      return playedAll;
     }
 
     function pcmToWavBlob(pcm16, sampleRate = 24000) {
@@ -3028,7 +3288,7 @@
     }
 
     async function speakWithGeminiTts(text) {
-      if (!state.isOnline) return false;
+      if (!state.isOnline || !state.apiKey.trim()) return false;
       const apiKey = state.apiKey.trim();
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
       const payload = {
@@ -3066,16 +3326,16 @@
           const bytes = new Uint8Array(bin.length);
           for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
           const wavUrl = URL.createObjectURL(pcmToWavBlob(new Int16Array(bytes.buffer), sr));
-          const el = document.getElementById("sharedAudioEl");
+          const el = document.getElementById("ttsAudioEl");
           if (!el) return false;
           return await new Promise(resolve => {
             el.src = wavUrl;
-            el.onended = () => { URL.revokeObjectURL(wavUrl); resolve(true); };
+            el.onended = () => { URL.revokeObjectURL(wavUrl); state.ttsMode = "gemini"; resolve(true); };
             el.onerror = () => { URL.revokeObjectURL(wavUrl); resolve(false); };
             el.play().catch(() => { URL.revokeObjectURL(wavUrl); resolve(false); });
           });
         } catch {
-          if (attempt < delays.length && navigator.onLine) {
+          if (attempt < delays.length) {
             await new Promise(r => setTimeout(r, delays[attempt]));
             continue;
           }
@@ -3085,41 +3345,141 @@
       return false;
     }
 
-    function speakOnce(text, rate = null) {
-      return new Promise(async resolve => {
-        const clean = String(text || "").trim();
-        if (!clean) return resolve();
-        unlockMobileAudio();
-        setMascotState("talking");
+    function speakWithNativeTts(clean, targetRate, myToken) {
+      return new Promise(resolve => {
+        const hasTTS = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
+        if (!hasTTS || myToken !== _loopToken) return resolve(false);
 
-        if (state.useGeminiTts && state.isOnline) {
-          const ok = await speakWithGeminiTts(clean);
-          if (ok) { setMascotState("idle"); return resolve(); }
-        }
-        if (!("speechSynthesis" in window)) {
-          showToast("Trình duyệt không hỗ trợ đọc tự động.", "🔇");
-          setMascotState("idle");
-          return resolve();
-        }
+        let started = false;
+        let done = false;
+        let watchdog = null;
+        let safetyTimer = null;
+
+        const finish = (ok) => {
+          if (done) return;
+          done = true;
+          if (watchdog) clearTimeout(watchdog);
+          if (safetyTimer) clearTimeout(safetyTimer);
+          if (_cancelActiveTts === cancelMe) _cancelActiveTts = null;
+          window._activeUtterance = null;
+          resolve(ok);
+        };
+        const cancelMe = () => {
+          try { window.speechSynthesis.cancel(); } catch {}
+          finish(false);
+        };
+        _cancelActiveTts = cancelMe;
+
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(clean);
           const v = pickBestVoice();
           if (v) u.voice = v;
           u.lang = (v && v.lang) ? v.lang : "en-US";
-          u.rate = Math.max(0.45, Math.min(1.4, rate || state.speechRate || 0.9));
+          u.rate = Math.max(0.45, Math.min(1.4, targetRate));
           u.pitch = 1.05;
           window._activeUtterance = u; // prevent iOS Safari GC cutoff
-          let done = false;
-          const finish = () => { if (done) return; done = true; window._activeUtterance = null; setMascotState("idle"); resolve(); };
-          u.onend = finish;
-          u.onerror = finish;
-          setTimeout(finish, Math.max(4500, clean.length * 160)); // safety timeout for mobile Safari
+
+          u.onstart = () => {
+            started = true;
+            state.ttsMode = "native";
+            if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+          };
+          u.onboundary = () => {
+            started = true;
+            if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+          };
+          u.onend = () => finish(true);
+          u.onerror = (ev) => {
+            // Treat canceled/interrupted as user abort, otherwise allow fallback to Cloud TTS
+            const aborted = ev && (ev.error === "canceled" || ev.error === "interrupted");
+            finish(aborted ? true : false);
+          };
+
+          // Watchdog for Android WebViews where speechSynthesis silently never starts
+          watchdog = setTimeout(() => {
+            if (!started) {
+              try { window.speechSynthesis.cancel(); } catch {}
+              finish(false);
+            }
+          }, 1200);
+          safetyTimer = setTimeout(() => finish(started), Math.max(5000, clean.length * 180));
           window.speechSynthesis.speak(u);
         } catch {
-          setMascotState("idle");
-          resolve();
+          finish(false);
         }
+      });
+    }
+
+    function notifyTtsUnavailable() {
+      const now = Date.now();
+      if (now - _ttsErrorToastAt < 4500) return;
+      _ttsErrorToastAt = now;
+      state.ttsMode = "none";
+      showToast(
+        !state.isOnline
+          ? "Đang mất mạng và máy chưa có giọng đọc cục bộ. Kết nối Internet để nghe loa Cloud nhé!"
+          : "Chưa phát được âm thanh trên trình duyệt này. Bấm '🚀 Mở Chrome' phía trên nhé!",
+        "🔇",
+        3800
+      );
+    }
+
+    function speakOnce(text, rate = null, loopToken = null) {
+      return new Promise(async resolve => {
+        const clean = String(text || "").trim();
+        if (!clean) return resolve();
+        // When invoked standalone (outside playRepeat), stop any active loop/speech cleanly
+        if (loopToken === null) {
+          stopAllAudio();
+          loopToken = _loopToken;
+        }
+        const myToken = loopToken;
+        const targetRate = Math.max(0.45, Math.min(1.4, rate || state.speechRate || 0.9));
+        unlockMobileAudio();
+        setMascotState("talking");
+
+        // Tier 1: Gemini AI TTS (when opted in & API key configured)
+        if (state.useGeminiTts && state.isOnline && state.apiKey.trim()) {
+          const okGemini = await speakWithGeminiTts(clean);
+          if (myToken !== _loopToken) { setMascotState("idle"); return resolve(); }
+          if (okGemini) { setMascotState("idle"); return resolve(); }
+        }
+
+        const hasTTS = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
+        const preferCloudFirst = state.isOnline && (!hasTTS || (isInAppOrWebView() && _voices.length === 0));
+
+        // Tier 2: Cloud Audio TTS directly for WebViews missing speechSynthesis / voices
+        if (preferCloudFirst) {
+          const okCloud = await speakWithCloudTts(clean, targetRate, myToken);
+          if (myToken !== _loopToken) { setMascotState("idle"); return resolve(); }
+          if (okCloud) { setMascotState("idle"); return resolve(); }
+          if (hasTTS) {
+            const okNative = await speakWithNativeTts(clean, targetRate, myToken);
+            if (!okNative && myToken === _loopToken) notifyTtsUnavailable();
+          } else if (myToken === _loopToken) {
+            notifyTtsUnavailable();
+          }
+          setMascotState("idle");
+          return resolve();
+        }
+
+        // Tier 3: Native Web Speech API with watchdog fallback to Cloud TTS
+        if (hasTTS) {
+          const okNative = await speakWithNativeTts(clean, targetRate, myToken);
+          if (myToken !== _loopToken) { setMascotState("idle"); return resolve(); }
+          if (okNative) { setMascotState("idle"); return resolve(); }
+        }
+
+        // Fallback to Cloud TTS if native failed silently or errored
+        if (state.isOnline && myToken === _loopToken) {
+          const okCloud = await speakWithCloudTts(clean, targetRate, myToken);
+          if (!okCloud && myToken === _loopToken) notifyTtsUnavailable();
+        } else if (myToken === _loopToken) {
+          notifyTtsUnavailable();
+        }
+        setMascotState("idle");
+        resolve();
       });
     }
 
@@ -3137,7 +3497,7 @@
       for (let i = 1; i <= (isInf ? 9999 : times); i++) {
         if (myToken !== _loopToken) break;
         if (statusEl) statusEl.textContent = isInf ? `🔁 Đang đọc lặp lần ${i} (Vô hạn)` : `🔁 Đang đọc lặp lần ${i}/${times}`;
-        await speakOnce(text, rate);
+        await speakOnce(text, rate, myToken);
         if (myToken !== _loopToken) break;
         if (i < (isInf ? 9999 : times)) {
           await new Promise(res => { _loopTimer = setTimeout(res, gapMs); });
@@ -3225,7 +3585,10 @@
       stopRecognition();
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        onError && onError("Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome/Safari mới nhất hoặc gõ văn bản nhé!");
+        const msg = isInAppOrWebView()
+          ? "Trình duyệt trong ứng dụng (Zalo/Gmail/FB...) chưa hỗ trợ Micro. Bấm '🚀 Mở Chrome' hoặc gõ chữ nhé!"
+          : "Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy mở bằng Chrome/Safari mới nhất hoặc gõ văn bản nhé!";
+        onError && onError(msg);
         return null;
       }
       try {
@@ -3251,7 +3614,11 @@
 
         rec.onerror = (ev) => {
           if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
-            onError && onError("Chưa được cấp quyền Micro! Hãy mở Cài đặt trình duyệt và cho phép Micro nhé.");
+            onError && onError(
+              isInAppOrWebView()
+                ? "Ứng dụng đang chặn quyền Micro. Hãy bấm '🚀 Mở Chrome' (hoặc biểu tượng ổ khóa 🔒 cạnh đường dẫn) để cho phép Micro nhé!"
+                : "Chưa được cấp quyền Micro! Hãy chạm biểu tượng ổ khóa 🔒 cạnh đường dẫn và bật Micro nhé."
+            );
           } else if (ev.error === "no-speech") {
             onError && onError("Sunny chưa nghe thấy tiếng bé. Bé bấm lại và nói gần micro hơn nhé!");
           } else if (ev.error !== "aborted") {
@@ -3353,46 +3720,87 @@
     // =====================================================
     // 8. MOBILE IN-APP BROWSER DETECTION & DIAGNOSTICS
     // =====================================================
-    function checkMobileCompatibility() {
-      const ua = navigator.userAgent || "";
-      const isInApp = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|TikTok|Line\//i.test(ua);
-      const isInsecure = location.protocol === "http:" && !/^(localhost|127\.0\.0\.1)$/i.test(location.hostname);
+    function showCompatBannerMessage(msg) {
       const banner = document.getElementById("mobileCompatBanner");
       const text = document.getElementById("mobileCompatText");
       const copyBtn = document.getElementById("copyAppLinkBtn");
+      const chromeBtn = document.getElementById("openInChromeBtn");
       if (!banner || !text) return;
+      text.textContent = msg;
+      if (copyBtn) copyBtn.classList.remove("hidden");
+      if (chromeBtn) {
+        if (isAndroidDevice()) {
+          chromeBtn.href = getAndroidChromeIntentUrl();
+          chromeBtn.classList.remove("hidden");
+        } else {
+          chromeBtn.classList.add("hidden");
+        }
+      }
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+    }
+
+    function showStudioMicFallback(msg) {
+      const box = document.getElementById("studioMicFallbackBox");
+      const txt = document.getElementById("studioMicFallbackText");
+      const chromeBtn = document.getElementById("studioOpenChromeBtn");
+      if (!box || !txt) return;
+      txt.textContent = msg + " Mẹ/bé cũng có thể dùng nút '🎙️ Ghi âm tự nghe lại' ngay bên dưới!";
+      if (chromeBtn) {
+        if (isAndroidDevice()) {
+          chromeBtn.href = getAndroidChromeIntentUrl();
+          chromeBtn.classList.remove("hidden");
+        } else {
+          chromeBtn.classList.add("hidden");
+        }
+      }
+      box.classList.remove("hidden");
+    }
+
+    function checkMobileCompatibility() {
+      const isInApp = isInAppOrWebView();
+      const isInsecure = location.protocol === "http:" && !/^(localhost|127\.0\.0\.1)$/i.test(location.hostname);
+      const hasSR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+      const hasTTS = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
 
       if (isInApp) {
-        text.textContent = "Bạn đang mở trong Zalo/Facebook/Messenger nên Micro có thể bị chặn! Hãy chọn 'Mở bằng Safari / Chrome' nhé.";
-        copyBtn && copyBtn.classList.remove("hidden");
-        banner.classList.remove("hidden");
-        banner.classList.add("flex");
+        showCompatBannerMessage(
+          "Đang mở trong trình duyệt ứng dụng (Zalo/Gmail/FB...). Loa đã tự bật Cloud dự phòng khi có mạng — để bật Micro chấm phát âm mượt nhất, hãy mở bằng Chrome / Safari!"
+        );
       } else if (isInsecure) {
-        text.textContent = "Trang đang mở qua HTTP nên trình duyệt điện thoại sẽ chặn Micro. Hãy dùng HTTPS hoặc mở trên máy tính.";
-        banner.classList.remove("hidden");
-        banner.classList.add("flex");
+        showCompatBannerMessage(
+          "Trang đang mở qua HTTP nên trình duyệt điện thoại sẽ chặn Micro. Hãy dùng HTTPS hoặc mở trên máy tính."
+        );
+      } else if (IS_MOBILE && (!hasSR || !hasTTS)) {
+        showCompatBannerMessage(
+          "Trình duyệt này hạn chế Micro hoặc giọng đọc sẵn (loa Cloud tự bật khi có mạng). Mở bằng Chrome / Safari để dùng đầy đủ cả Micro nhé!"
+        );
       }
     }
 
     function renderVoiceDiagnostics() {
       const box = document.getElementById("voiceDiagBox");
       if (!box) return;
-      const hasTTS = "speechSynthesis" in window;
+      const hasTTS = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
       const hasSR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
       const hasMR = !!window.MediaRecorder;
       const secure = window.isSecureContext || /^(localhost|127\.0\.0\.1)$/i.test(location.hostname);
-      const ua = navigator.userAgent || "";
-      const isInApp = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|TikTok|Line\//i.test(ua);
+      const isInApp = isInAppOrWebView();
       const aiLabel = !state.isOnline ? "⚠️ Đang mất mạng (Offline)" :
                       state.onlineAiStatus === "connected" ? "✅ Gemini AI Trực tuyến đang hoạt động" :
-                      state.onlineAiStatus === "fallback" ? "🟡 Chế độ dự phòng (kiểm tra mạng/API Key)" :
-                      "🌐 Có Internet — sẵn sàng Gemini AI";
+                      state.onlineAiStatus === "fallback" ? (state.apiKey.trim() ? "🟡 Không kết nối được Gemini (kiểm tra lại Key/mạng)" : "☀️ Gia sư Sunny cục bộ 1.000 từ (chưa nhập API Key)") :
+                      "🌐 Có Internet — sẵn sàng kết nối AI";
+      const ttsLabel = hasTTS && _voices.length
+        ? `✅ Giọng máy (${_voices.length} giọng EN) + dự phòng Loa Cloud`
+        : state.isOnline
+          ? "✅ Loa Cloud trực tuyến tự động (không cần giọng máy)"
+          : "⚠️ Cần Internet (máy chưa có giọng đọc cục bộ)";
       box.innerHTML = `
         <div>• Internet &amp; Chatbot AI: <b>${aiLabel}</b></div>
         <div>• Kết nối an toàn (HTTPS): <b>${secure ? "✅ Có" : "⚠️ Không (Mic có thể bị chặn)"}</b></div>
-        <div>• Trình duyệt nội bộ (Zalo/FB): <b>${isInApp ? "⚠️ Có — nên mở Safari/Chrome" : "✅ Không"}</b></div>
-        <div>• Đọc tiếng Anh (Loa/TTS): <b>${hasTTS ? `✅ Hỗ trợ (${_voices.length} giọng EN)` : "❌ Chưa hỗ trợ"}</b></div>
-        <div>• Nhận diện giọng đọc (Mic/SR): <b>${hasSR ? "✅ Sẵn sàng" : "⚠️ Không hỗ trợ — dùng Ghi âm hoặc gõ phím"}</b></div>
+        <div>• Trình duyệt nội bộ (WebView): <b>${isInApp ? "⚠️ Có — nên bấm 'Mở Chrome'" : "✅ Không"}</b></div>
+        <div>• Đọc tiếng Anh (Loa/TTS): <b>${ttsLabel}</b></div>
+        <div>• Nhận diện giọng đọc (Mic/SR): <b>${hasSR ? "✅ Sẵn sàng" : "⚠️ Không hỗ trợ — mở Chrome/Safari"}</b></div>
         <div>• Ghi âm tự nghe lại (MediaRecorder): <b>${hasMR ? "✅ Sẵn sàng" : "❌ Không hỗ trợ"}</b></div>
       `;
     }
@@ -3442,9 +3850,14 @@
           dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 dot-pulse shrink-0";
           txt.textContent = state.webSearchEnabled ? "AI Trực tuyến + Web" : "Gemini AI Trực tuyến";
         } else if (state.onlineAiStatus === "fallback") {
-          badge.className = "btn-bubbly px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold flex items-center gap-1.5";
-          dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0";
-          txt.textContent = "Tạm dùng Offline";
+          const needKey = !state.apiKey.trim() || state.lastAiError === "auth";
+          badge.className = needKey
+            ? "btn-bubbly px-2.5 py-1 rounded-full bg-sky-50 border border-sky-300 text-sky-900 text-[11px] font-extrabold flex items-center gap-1.5"
+            : "btn-bubbly px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold flex items-center gap-1.5";
+          dot.className = needKey
+            ? "w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"
+            : "w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0";
+          txt.textContent = needKey ? "Gia sư Sunny (1.000 từ)" : "Tạm dùng dự phòng";
         } else {
           badge.className = "btn-bubbly px-2.5 py-1 rounded-full bg-sky-50 border border-sky-300 text-sky-900 text-[11px] font-extrabold flex items-center gap-1.5";
           dot.className = "w-2.5 h-2.5 rounded-full bg-sky-500 dot-pulse shrink-0";
@@ -3474,35 +3887,148 @@
       if (notice && noticeTxt && retryBtn && keyBtn) {
         if (!state.isOnline || state.onlineAiStatus === "offline") {
           notice.classList.remove("hidden");
-          noticeTxt.textContent = "📡 Đang mất kết nối Internet — Sunny tạm dùng bộ nhớ ngoại tuyến thông minh và sẽ tự kết nối AI khi có mạng lại.";
+          noticeTxt.textContent = "📡 Đang mất kết nối Internet — Sunny tạm dùng bộ nhớ 1.000 từ ngoại tuyến và sẽ tự kết nối lại khi có mạng.";
           retryBtn.classList.remove("hidden");
           keyBtn.classList.add("hidden");
         } else if (state.onlineAiStatus === "fallback") {
           notice.classList.remove("hidden");
-          if (state.lastAiError === "auth") {
-            noticeTxt.textContent = "🔑 Chưa xác thực được Gemini AI trực tuyến (nếu đang chạy tệp HTML ngoài cửa sổ xem trước, hãy nhập Gemini API Key). Sunny tạm trả lời ngoại tuyến.";
-            keyBtn.classList.remove("hidden");
+          if (!state.apiKey.trim()) {
+            noticeTxt.textContent = "💡 Đang dùng Gia sư Sunny cục bộ (1.000 từ an toàn cho bé). Dán Gemini API Key miễn phí nếu muốn bật AI trò chuyện mở rộng & tra cứu Web!";
+          } else if (state.lastAiError === "auth") {
+            noticeTxt.textContent = "🔑 Gemini API Key chưa hợp lệ hoặc hết quyền. Vui lòng kiểm tra lại mã khóa trong Cài đặt nhé!";
           } else {
-            noticeTxt.textContent = "⚠️ Kết nối AI trực tuyến tạm gián đoạn — Sunny tạm trả lời bằng bộ nhớ ngoại tuyến thông minh.";
-            keyBtn.classList.add("hidden");
+            noticeTxt.textContent = "⚠️ Chưa kết nối được máy chủ Gemini lúc này — Sunny tạm dùng Gia sư cục bộ 1.000 từ.";
           }
           retryBtn.classList.remove("hidden");
+          keyBtn.classList.remove("hidden");
         } else {
           notice.classList.add("hidden");
         }
       }
-
       if (settingsAiText) {
-        settingsAiText.textContent = !state.isOnline
-          ? "🔴 Trạng thái: Không có mạng Internet"
-          : state.onlineAiStatus === "connected"
-            ? "🟢 Trạng thái: Đã kết nối Gemini AI trực tuyến thành công!"
-            : state.onlineAiStatus === "checking"
-              ? "🔄 Trạng thái: Đang kiểm tra kết nối..."
-              : state.onlineAiStatus === "fallback"
-                ? (state.lastAiError === "auth" ? "🔑 Trạng thái: Cần API Key hợp lệ khi chạy ngoài môi trường xem trước" : "🟡 Trạng thái: Chưa kết nối được máy chủ AI")
-                : "🌐 Trạng thái: Có mạng — sẽ tự gọi Gemini AI khi bé nhắn tin";
+        if (!state.isOnline || state.onlineAiStatus === "offline") {
+          settingsAiText.textContent = "📡 Đang ngoại tuyến (chưa có kết nối Internet).";
+        } else if (state.onlineAiStatus === "checking") {
+          settingsAiText.textContent = "⏳ Đang kiểm tra kết nối Gemini AI...";
+        } else if (state.onlineAiStatus === "connected") {
+          settingsAiText.textContent = `✅ Đã kết nối Gemini AI trực tuyến (${state.workingGeminiModel || "sẵn sàng"})!`;
+        } else if (!state.apiKey.trim()) {
+          settingsAiText.textContent = "ℹ️ Chưa nhập API Key — đang dùng Gia sư Sunny cục bộ 1.000 từ.";
+        } else if (state.lastAiError === "auth") {
+          settingsAiText.textContent = "❌ API Key chưa hợp lệ hoặc hết quyền.";
+        } else if (state.onlineAiStatus === "fallback") {
+          settingsAiText.textContent = "⚠️ Chưa kết nối được máy chủ Gemini — tạm dùng chế độ dự phòng.";
+        } else {
+          settingsAiText.textContent = "🌐 Sẵn sàng — bấm 'Kiểm tra AI' để xác nhận kết nối.";
+        }
       }
+    }
+
+    function getGeminiModelCandidates() {
+      const defaults = state.apiKey.trim()
+        ? ["gemini-2.5-flash", "gemini-3-flash-preview", "gemini-2.0-flash"]
+        : ["gemini-3-flash-preview"];
+      const list = state.workingGeminiModel ? [state.workingGeminiModel, ...defaults] : defaults;
+      return Array.from(new Set(list));
+    }
+
+    async function callGeminiChatJSON(contentsArr, systemInstruction = "") {
+      if (navigator.onLine === false) {
+        state.isOnline = false;
+        state.onlineAiStatus = "offline";
+        state.lastAiError = "offline";
+        updateOnlineUi();
+        return { ok: false, reason: "offline" };
+      }
+      const apiKey = state.apiKey.trim();
+      const models = getGeminiModelCandidates();
+      const payload = {
+        contents: contentsArr,
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              english: { type: "STRING" },
+              vietnamese: { type: "STRING" },
+              praise: { type: "STRING" },
+              correction: { type: "STRING" },
+              newWord: { type: "STRING" },
+              quickReplies: { type: "ARRAY", items: { type: "STRING" } }
+            },
+            required: ["english", "vietnamese", "quickReplies"]
+          }
+        }
+      };
+      if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+
+      // Fast-fail if standalone host has no API key (no 7-second retry delay per message)
+      const delays = apiKey ? [900, 1800] : [];
+
+      for (const model of models) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            const res = await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+              const result = await res.json();
+              const raw = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (raw) {
+                const parsed = JSON.parse(raw);
+                state.workingGeminiModel = model;
+                state.isOnline = true;
+                state.onlineAiStatus = "connected";
+                state.lastAiError = "";
+                updateOnlineUi();
+                return { ok: true, data: parsed };
+              }
+              return { ok: false, reason: "empty" };
+            }
+            if (res.status === 400 || res.status === 401 || res.status === 403) {
+              state.onlineAiStatus = "fallback";
+              state.lastAiError = "auth";
+              updateOnlineUi();
+              return { ok: false, reason: "auth", status: res.status };
+            }
+            if (res.status === 404) {
+              // Try next compatible Gemini model if user has an API key
+              break;
+            }
+            if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            state.onlineAiStatus = "fallback";
+            state.lastAiError = "server";
+            updateOnlineUi();
+            return { ok: false, reason: "server", status: res.status };
+          } catch {
+            if (navigator.onLine === false) {
+              state.isOnline = false;
+              state.onlineAiStatus = "offline";
+              state.lastAiError = "offline";
+              updateOnlineUi();
+              return { ok: false, reason: "offline" };
+            }
+            if (attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            state.onlineAiStatus = "fallback";
+            state.lastAiError = apiKey ? "network" : "auth";
+            updateOnlineUi();
+            return { ok: false, reason: state.lastAiError };
+          }
+        }
+      }
+      state.onlineAiStatus = "fallback";
+      state.lastAiError = apiKey ? "server" : "auth";
+      updateOnlineUi();
+      return { ok: false, reason: state.lastAiError };
     }
 
     function buildChatSystemInstruction() {
@@ -3560,99 +4086,7 @@ ${targetWord ? `8. Gently focus the conversation around practicing the target da
       };
     }
 
-    async function callGeminiChatJSON(contentsArr, systemInstruction = "") {
-      if (navigator.onLine === false) {
-        state.isOnline = false;
-        state.onlineAiStatus = "offline";
-        state.lastAiError = "offline";
-        updateOnlineUi();
-        return { ok: false, reason: "offline" };
-      }
-      const apiKey = state.apiKey.trim();
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const payload = {
-        contents: contentsArr,
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              english: { type: "STRING" },
-              vietnamese: { type: "STRING" },
-              praise: { type: "STRING" },
-              correction: { type: "STRING" },
-              newWord: { type: "STRING" },
-              quickReplies: { type: "ARRAY", items: { type: "STRING" } }
-            },
-            required: ["english", "vietnamese", "quickReplies"]
-          }
-        }
-      };
-      if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
-
-      // Exponential backoff (1s, 2s, 4s) for transient throttling/server issues
-      const delays = [1000, 2000, 4000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
-        try {
-          const res = await fetch(apiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          if (res.ok) {
-            const result = await res.json();
-            const raw = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (raw) {
-              const parsed = JSON.parse(raw);
-              state.isOnline = true;
-              state.onlineAiStatus = "connected";
-              state.lastAiError = "";
-              updateOnlineUi();
-              return { ok: true, data: parsed };
-            }
-            return { ok: false, reason: "empty" };
-          }
-          if (res.status === 400 || res.status === 401 || res.status === 403) {
-            state.onlineAiStatus = "fallback";
-            state.lastAiError = "auth";
-            updateOnlineUi();
-            return { ok: false, reason: "auth", status: res.status };
-          }
-          if (res.status === 404) {
-            state.onlineAiStatus = "fallback";
-            state.lastAiError = "server";
-            updateOnlineUi();
-            return { ok: false, reason: "server", status: res.status };
-          }
-          if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
-            await new Promise(r => setTimeout(r, delays[attempt]));
-            continue;
-          }
-          state.onlineAiStatus = "fallback";
-          state.lastAiError = "server";
-          updateOnlineUi();
-          return { ok: false, reason: "server", status: res.status };
-        } catch {
-          if (navigator.onLine === false) {
-            state.isOnline = false;
-            state.onlineAiStatus = "offline";
-            state.lastAiError = "offline";
-            updateOnlineUi();
-            return { ok: false, reason: "offline" };
-          }
-          if (attempt < delays.length) {
-            await new Promise(r => setTimeout(r, delays[attempt]));
-            continue;
-          }
-          state.onlineAiStatus = "fallback";
-          state.lastAiError = "network";
-          updateOnlineUi();
-          return { ok: false, reason: "network" };
-        }
-      }
-      return { ok: false, reason: "network" };
-    }
-
+    // (Đã hợp nhất sử dụng duy nhất hàm callGeminiChatJSON ở phía trên)
     async function callGeminiJSON(promptText, systemInstruction = "") {
       const res = await callGeminiChatJSON([{ role: "user", parts: [{ text: promptText }] }], systemInstruction);
       return res.ok ? res.data : null;
@@ -3668,7 +4102,8 @@ ${targetWord ? `8. Gently focus the conversation around practicing the target da
       }
       const l = getActiveLearner();
       const apiKey = state.apiKey.trim();
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const model = state.workingGeminiModel || (apiKey ? "gemini-2.5-flash" : "gemini-3-flash-preview");
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const recentCtx = state.chatHistory.slice(-4, -1).map(m => `${m.role === "user" ? "Child" : "Sunny"}: ${m.parts[0].text}`).join("\n");
       const systemInstruction = `You are Sunny, a friendly, safe, cheerful English buddy for a Vietnamese child named "${l.name}" (age ${l.age}, level ${l.level}).
 Use Google Search to provide accurate, up-to-date, kid-safe answers.
@@ -3685,7 +4120,8 @@ REPLIES: <3 short English follow-up replies separated by | >`;
       };
 
       const delays = [1000, 2000, 4000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
+      const retryDelays = apiKey ? delays : [];
+      for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
         try {
           const res = await fetch(apiUrl, {
             method: "POST",
@@ -3693,58 +4129,64 @@ REPLIES: <3 short English follow-up replies separated by | >`;
             body: JSON.stringify(payload)
           });
           if (res.ok) {
-            const result = await res.json();
-            const candidate = result?.candidates?.[0];
-            const raw = candidate?.content?.parts?.[0]?.text || "";
-            if (!raw.trim()) return { ok: false, reason: "empty" };
+            const data = await res.json();
+            const cand = data?.candidates?.[0];
+            const rawText = (cand?.content?.parts || []).map(p => p.text || "").join("\n").trim();
+            if (!rawText) return { ok: false, reason: "empty" };
 
-            // Parse structured plain-text fields gracefully
-            const clean = raw.replace(/\*\*/g, "").trim();
-            const enMatch = clean.match(/(?:^|\n)EN:\s*([\s\S]*?)(?=\n(?:VI|PRAISE|REPLIES):|$)/i);
-            const viMatch = clean.match(/(?:^|\n)VI:\s*([\s\S]*?)(?=\n(?:PRAISE|REPLIES):|$)/i);
-            const prMatch = clean.match(/(?:^|\n)PRAISE:\s*([\s\S]*?)(?=\nREPLIES:|$)/i);
-            const rpMatch = clean.match(/(?:^|\n)REPLIES:\s*([\s\S]*)$/i);
+            const enMatch = rawText.match(/(?:^|\n)\s*EN:\s*(.+)/i);
+            const viMatch = rawText.match(/(?:^|\n)\s*VI:\s*([\s\S]*?)(?=\n\s*(?:PRAISE|REPLIES):|$)/i);
+            const praiseMatch = rawText.match(/(?:^|\n)\s*PRAISE:\s*(.+)/i);
+            const repMatch = rawText.match(/(?:^|\n)\s*REPLIES:\s*(.+)/i);
 
-            const english = enMatch ? enMatch[1].trim() : clean;
-            const vietnamese = viMatch ? viMatch[1].trim() : "Thông tin mới nhất Sunny vừa tra cứu trên Internet cho bé!";
-            const praise = prMatch ? prMatch[1].trim() : "🌐 Câu hỏi khám phá rất hay!";
-            const quickReplies = rpMatch
-              ? rpMatch[1].split("|").map(s => s.trim()).filter(Boolean).slice(0, 3)
-              : ["Tell me more!", "That is cool!", "Let's learn a new word!"];
+            const english = (enMatch ? enMatch[1] : rawText.split("\n")[0]).replace(/\*/g, "").trim();
+            const vietnamese = (viMatch ? viMatch[1] : "").replace(/\*/g, "").trim();
+            const praise = (praiseMatch ? praiseMatch[1] : "🌐 Sunny vừa tra cứu xong!").replace(/\*/g, "").trim();
+            const quickReplies = repMatch
+              ? repMatch[1].split("|").map(s => s.replace(/\*/g, "").trim()).filter(Boolean).slice(0, 3)
+              : ["Tell me more!", "That is so cool!", "Teach me a new word!"];
 
-            // Extract grounding citations
-            const seenUri = new Set();
-            let sources = [];
-            const gm = candidate?.groundingMetadata;
-            const rawSources = [];
-            if (gm?.groundingAttributions) {
-              gm.groundingAttributions.forEach(a => rawSources.push({ uri: a.web?.uri, title: a.web?.title }));
-            }
-            if (!rawSources.length && gm?.groundingChunks) {
-              gm.groundingChunks.forEach(c => rawSources.push({ uri: c.web?.uri, title: c.web?.title }));
-            }
-            sources = rawSources
-              .map(s => ({ uri: sanitizeExternalUrl(s.uri), title: String(s.title || "").trim() }))
-              .filter(s => s.uri && s.title && !seenUri.has(s.uri) && seenUri.add(s.uri))
-              .slice(0, 4);
+            const chunks = cand?.groundingMetadata?.groundingChunks || [];
+            const seenUrls = new Set();
+            const sources = [];
+            chunks.forEach(c => {
+              const uri = sanitizeExternalUrl(c?.web?.uri);
+              if (!uri || seenUrls.has(uri)) return;
+              seenUrls.add(uri);
+              sources.push({ uri, title: String(c?.web?.title || uri).trim() });
+            });
 
+            state.workingGeminiModel = model;
             state.isOnline = true;
             state.onlineAiStatus = "connected";
             state.lastAiError = "";
             updateOnlineUi();
-            return { ok: true, data: { english, vietnamese, praise, correction: "", newWord: "", quickReplies, sources, sourceMode: "web" } };
+
+            return {
+              ok: true,
+              data: {
+                english,
+                vietnamese: vietnamese || "Sunny vừa tìm thêm thông tin mới nhất trên Internet cho bé!",
+                praise,
+                correction: "",
+                newWord: "",
+                quickReplies: quickReplies.length ? quickReplies : ["Tell me more!", "Cool! Thanks Sunny!", "New word please!"],
+                sources: sources.slice(0, 4),
+                sourceMode: "web"
+              }
+            };
           }
           if (res.status === 400 || res.status === 401 || res.status === 403) {
             state.onlineAiStatus = "fallback";
             state.lastAiError = "auth";
             updateOnlineUi();
-            return { ok: false, reason: "auth" };
+            return { ok: false, reason: "auth", status: res.status };
           }
-          if ((res.status === 429 || res.status >= 500) && attempt < delays.length) {
-            await new Promise(r => setTimeout(r, delays[attempt]));
+          if ((res.status === 429 || res.status >= 500) && attempt < retryDelays.length) {
+            await new Promise(r => setTimeout(r, retryDelays[attempt]));
             continue;
           }
-          return { ok: false, reason: "server" };
+          return { ok: false, reason: "server", status: res.status };
         } catch {
           if (navigator.onLine === false) {
             state.isOnline = false;
@@ -3753,8 +4195,8 @@ REPLIES: <3 short English follow-up replies separated by | >`;
             updateOnlineUi();
             return { ok: false, reason: "offline" };
           }
-          if (attempt < delays.length) {
-            await new Promise(r => setTimeout(r, delays[attempt]));
+          if (attempt < retryDelays.length) {
+            await new Promise(r => setTimeout(r, retryDelays[attempt]));
             continue;
           }
           return { ok: false, reason: "network" };
@@ -3763,135 +4205,213 @@ REPLIES: <3 short English follow-up replies separated by | >`;
       return { ok: false, reason: "network" };
     }
 
-    async function probeOnlineAi(announce = true) {
-      if (navigator.onLine === false) {
-        state.isOnline = false;
-        state.onlineAiStatus = "offline";
-        state.lastAiError = "offline";
-        updateOnlineUi();
-        if (announce) showToast("Thiết bị chưa có kết nối Internet!", "📡");
-        return false;
+    function detectGentleGrammarFix(text) {
+      const t = text.trim();
+      const rules = [
+        [/\bi\s+have\s+(\d{1,2})\s+years?\b/i, m => `I am ${m[1]} years old!`],
+        [/\bi\s+am\s+go\b/i, () => "I go / I am going!"],
+        [/\bi\s+very\s+like\b/i, () => "I really like!"],
+        [/\b(he|she|it)\s+like\b/i, m => `${m[1].charAt(0).toUpperCase() + m[1].slice(1)} likes!`],
+        [/\bmy\s+name\s+is\s+([a-z]+)/i, m => `Nice to meet you, ${m[1]}!`],
+        [/\bi\s+likes\b/i, () => "I like!"],
+        [/\bi\s+eats\b/i, () => "I eat!"],
+        [/\bi\s+go\s+school\b/i, () => "I go to school!"]
+      ];
+      for (const [re, fn] of rules) {
+        const m = t.match(re);
+        if (m) return re.source.includes("name") ? "" : fn(m);
       }
-      state.isOnline = true;
-      state.onlineAiStatus = "checking";
-      updateOnlineUi();
-      const res = await callGeminiChatJSON(
-        [{ role: "user", parts: [{ text: "Say hello to a child in 3 words." }] }],
-        "Return tiny kid-friendly JSON greeting."
-      );
-      if (res.ok) {
-        if (announce) showToast("Đã kết nối Sunny Gemini AI trực tuyến thành công!", "🟢");
-        return true;
-      }
-      if (announce) {
-        showToast(res.reason === "auth"
-          ? "Chưa xác thực được AI (kiểm tra Gemini API Key nếu chạy tệp HTML ngoài)."
-          : "Chưa kết nối được máy chủ AI lúc này.", "⚠️", 3600);
-      }
-      return false;
-    }
-
-    function showTypingIndicator(isWeb = false) {
-      removeTypingIndicator();
-      const box = document.getElementById("chatMessages");
-      if (!box) return;
-      const el = document.createElement("div");
-      el.id = "sunnyTypingRow";
-      el.className = "flex items-start gap-2";
-      el.innerHTML = `
-        <div class="w-10 h-10 rounded-full bg-yellow-300 border-2 border-amber-500 flex items-center justify-center text-xl shrink-0 shadow-sm">☀️</div>
-        <div class="bg-white border-2 border-sky-200 rounded-2xl rounded-tl-md px-3.5 py-2.5 shadow-sm flex items-center gap-2.5">
-          <div class="flex items-center gap-1"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>
-          <span class="text-xs font-extrabold text-sky-800">${isWeb ? "🌐 Sunny đang tra cứu trên Internet..." : (state.isOnline ? "✨ Sunny AI đang trả lời trực tuyến..." : "Sunny đang soạn câu trả lời...")}</span>
-        </div>`;
-      box.appendChild(el);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function removeTypingIndicator() {
-      const el = document.getElementById("sunnyTypingRow");
-      if (el) el.remove();
+      return "";
     }
 
     function generateOfflineReply(userText) {
       const l = getActiveLearner();
       const style = TUTOR_STYLES[l.tutorStyle] || TUTOR_STYLES.fun;
-      const t = userText.toLowerCase();
+      const t = userText.toLowerCase().trim();
+      const modeTag = !state.isOnline ? "offline" : "local";
       const targetWord = state.chatTargetWordId ? VOCAB_BY_ID[state.chatTargetWordId] : null;
       const pool = VOCAB_BY_THEME[l.favTopic] || VOCAB_LIST;
-      const pickWord = () => pool[Math.floor(Math.random() * pool.length)] || VOCAB_LIST[0];
+      const pickFreshWord = (fromPool = pool) => {
+        const fresh = fromPool.filter(w => !state.lastOfflineWords.includes(w.id));
+        const list = fresh.length ? fresh : fromPool;
+        const picked = list[Math.floor(Math.random() * list.length)] || VOCAB_LIST[0];
+        state.lastOfflineWords = [...state.lastOfflineWords.slice(-8), picked.id];
+        return picked;
+      };
+      const correction = detectGentleGrammarFix(userText);
 
+      // Practice target word mode
       if (targetWord && (t.includes(targetWord.en.toLowerCase()) || t.length > 5)) {
         const s = buildSentences(targetWord);
         const nxt = s[Math.floor(Math.random() * s.length)];
         return {
-          english: `${style.prefix} Great job ${l.name}! You said "${targetWord.en}" so well! Now try: "${nxt.en}"`,
+          english: `${style.prefix} Great job ${l.name}! You practiced "${targetWord.en}" so well! Now try: "${nxt.en}"`,
           vietnamese: `Giỏi quá ${l.name} ơi! Bé dùng từ "${targetWord.en}" (${targetWord.vi}) rất hay! Giờ thử câu tiếp: "${nxt.vi}"`,
           praise: "⭐ Tuyệt vời +1 sao!",
-          correction: "",
-          newWord: `${targetWord.en} (${targetWord.vi})`,
+          correction,
+          newWord: `${targetWord.en} — ${targetWord.vi}`,
           quickReplies: [nxt.en, "Another word please!", "I'm proud!"],
-          sourceMode: "offline"
+          sourceMode: modeTag
         };
       }
 
-      if (/hello|hi|hey|morning|sunny/.test(t)) {
-        const w = pickWord();
+      // Common kid Q&A
+      if (/what('s| is) your name|who are you|tên/.test(t)) {
         return {
-          english: `Hello ${l.name}! How are you feeling today? Are you happy or excited?`,
-          vietnamese: `Chào ${l.name}! Hôm nay bé cảm thấy thế nào? Vui vẻ hay hào hứng nè?`,
-          praise: "👋 Bé chào rất lễ phép!",
-          correction: "",
-          newWord: `${w.en} — ${w.vi}`,
-          quickReplies: ["I am very happy!", "I am sleepy!", "Teach me a new word!"],
-          sourceMode: "offline"
+          english: `I am Sunny, your happy English buddy! What is your favorite thing to do, ${l.name}?`,
+          vietnamese: `Mình là Sunny, người bạn tiếng Anh vui tính của bé! ${l.name} thích làm gì nhất nào?`,
+          praise: "☀️ Làm quen vui quá!",
+          correction,
+          newWord: "friend — bạn bè",
+          quickReplies: ["I like drawing!", "I like playing!", "Tell me a joke!"],
+          sourceMode: modeTag
         };
       }
-      if (/new word|learn|word|teach/.test(t)) {
-        const w = pickWord();
+      if (/joke|funny|laugh|chuyện cười/.test(t)) {
+        const jokes = [
+          { en: "Why did the teddy bear say no to cake? Because he was already stuffed! Haha!", vi: "Vì sao gấu bông không ăn bánh kem? Vì bụng nó... nhồi đầy bông rồi! Ha ha!" },
+          { en: "What do you call a sleeping dinosaur? A dino-snore! Roar!", vi: "Khủng long đang ngủ gọi là gì? Khủng-long-ngáy khò khò! Ha ha!" },
+          { en: "Why was six afraid of seven? Because seven ate nine! Hee hee!", vi: "Vì sao số 6 sợ số 7? Vì 7... 'ăn' (eight/ate) mất số 9! Vui quá!" }
+        ];
+        const jk = jokes[Math.floor(Math.random() * jokes.length)];
+        return {
+          english: jk.en,
+          vietnamese: jk.vi,
+          praise: "😄 Ha ha vui quá!",
+          correction: "",
+          newWord: "funny — hài hước",
+          quickReplies: ["Haha, tell another joke!", "Teach me a new word!", "I am happy!"],
+          sourceMode: modeTag
+        };
+      }
+      if (/how are you|khỏe không/.test(t)) {
+        return {
+          english: `I am super sunny today, ${l.name}! Thank you for asking! How about you?`,
+          vietnamese: `Hôm nay Sunny vui rạng rỡ luôn ${l.name} ơi! Cảm ơn bé đã hỏi thăm! Còn bé thì sao?`,
+          praise: "💛 Bé hỏi thăm lịch sự lắm!",
+          correction,
+          newWord: "cheerful — vui tươi",
+          quickReplies: ["I am very happy!", "I am hungry!", "Let's learn a new word!"],
+          sourceMode: modeTag
+        };
+      }
+      if (/thank|thanks|cảm ơn/.test(t)) {
+        return {
+          english: `You are very welcome, ${l.name}! Saying thank you is so polite!`,
+          vietnamese: `Không có chi ${l.name} ơi! Bé biết nói cảm ơn thật lễ phép quá!`,
+          praise: "💖 Bé ngoan lắm!",
+          correction: "",
+          newWord: "polite — lễ phép",
+          quickReplies: ["Teach me a new word!", "Let's play a quiz!", "Tell me a joke!"],
+          sourceMode: modeTag
+        };
+      }
+      if (/sorry|xin lỗi/.test(t)) {
+        return {
+          english: `No problem at all, ${l.name}! You are brave and kind. Let's keep smiling!`,
+          vietnamese: `Không sao đâu ${l.name} ơi! Bé rất dũng cảm và dễ thương. Cùng cười tươi nhé!`,
+          praise: "🌈 Không sao cả!",
+          correction: "",
+          newWord: "brave — dũng cảm",
+          quickReplies: ["Thank you Sunny!", "I am happy!", "New word please!"],
+          sourceMode: modeTag
+        };
+      }
+      if (/bye|goodbye|see you|tạm biệt/.test(t)) {
+        return {
+          english: `Goodbye ${l.name}! Have an awesome day and come back to practice soon!`,
+          vietnamese: `Tạm biệt ${l.name} nhé! Chúc bé một ngày thật vui và sớm quay lại luyện tập nha!`,
+          praise: "👋 Hẹn gặp lại!",
+          correction: "",
+          newWord: "see you later — hẹn gặp lại",
+          quickReplies: ["See you later!", "Good night!", "Hello Sunny!"],
+          sourceMode: modeTag
+        };
+      }
+      if (/hello|hi|hey|morning|afternoon|evening|chào/.test(t)) {
+        const w = pickFreshWord();
+        return {
+          english: `Hello ${l.name}! How are you feeling today? Are you happy, hungry, or excited?`,
+          vietnamese: `Chào ${l.name}! Hôm nay bé thấy thế nào? Vui vẻ, đói bụng hay hào hứng nè?`,
+          praise: "👋 Bé chào rất lễ phép!",
+          correction,
+          newWord: `${w.en} — ${w.vi}`,
+          quickReplies: ["I am very happy!", "I am sleepy!", "Teach me a new word!"],
+          sourceMode: modeTag
+        };
+      }
+      if (/new word|learn|word|teach|từ mới/.test(t)) {
+        const w = pickFreshWord();
         const s0 = buildSentences(w)[0];
         return {
-          english: `Let's learn "${w.en}"! Repeat with me: "${s0.en}"`,
+          english: `Let's learn "${w.en}"! Repeat after me: "${s0.en}"`,
           vietnamese: `Mình học từ "${w.en}" (${w.vi}) nhé! Mẹo vui: ${w.tip}`,
           praise: "📚 Ham học quá đi!",
           correction: "",
           newWord: `${w.en} — ${w.vi}`,
-          quickReplies: [s0.en, "Slowly please!", "Next word!"],
-          sourceMode: "offline"
+          quickReplies: [s0.en, "Tell me a joke!", "Next word please!"],
+          sourceMode: modeTag
         };
       }
-      if (/happy|great|good|excited|fine/.test(t)) {
+      if (/happy|great|good|excited|fine|fun|awesome|vui/.test(t)) {
+        const w = pickFreshWord(VOCAB_BY_THEME.play || pool);
         return {
-          english: `Yay! I love that you feel great, ${l.name}! What did you do today? Did you brush teeth or eat yummy food?`,
-          vietnamese: `Tuyệt quá ${l.name} ơi! Hôm nay bé đã làm gì rồi? Bé đã đánh răng hay ăn món ngon gì chưa?`,
+          english: `Yay! I love that you feel great, ${l.name}! Did you brush teeth, eat yummy food, or play today?`,
+          vietnamese: `Tuyệt quá ${l.name} ơi! Hôm nay bé đã đánh răng, ăn món ngon hay chơi trò gì rồi nè?`,
           praise: "😊 Năng lượng siêu đỉnh!",
-          correction: "",
-          newWord: "excited — hào hứng",
+          correction,
+          newWord: `${w.en} — ${w.vi}`,
           quickReplies: ["I brushed my teeth!", "I ate yummy rice!", "I played with toys!"],
-          sourceMode: "offline"
+          sourceMode: modeTag
         };
       }
-      if (/sleep|tired|bed|night/.test(t)) {
+      if (/sleep|tired|bed|night|ngủ|mệt/.test(t)) {
         return {
           english: `Oh! Remember to yawn, brush your teeth, and hug your pillow. Sweet dreams, ${l.name}!`,
           vietnamese: `Ồ! Nhớ đánh răng, ôm gối và chúc cả nhà ngủ ngon nha ${l.name}!`,
           praise: "🌙 Bé nhớ nếp ngủ rất ngoan!",
-          correction: "",
+          correction,
           newWord: "sweet dreams — mơ đẹp",
           quickReplies: ["Good night Sunny!", "I love my pillow!", "Teach me a new word!"],
-          sourceMode: "offline"
+          sourceMode: modeTag
         };
       }
-      const w = pickWord();
+
+      // Smart match against all 1,000 English/Vietnamese words!
+      const wordsInMsg = t.split(/[^a-z0-9']+/).filter(x => x.length >= 3);
+      let matched = null;
+      for (const w of VOCAB_LIST) {
+        const enL = w.en.toLowerCase();
+        if (enL.includes(" ") && t.includes(enL)) { matched = w; break; }
+        if (!enL.includes(" ") && enL.length >= 3 && wordsInMsg.includes(enL)) { matched = w; break; }
+        if (w.vi && w.vi.length >= 4 && t.includes(w.vi.toLowerCase())) { matched = w; break; }
+      }
+      if (matched) {
+        const s = buildSentences(matched);
+        const ex = s[Math.floor(Math.random() * s.length)];
+        const th = THEME_MAP[matched.themeId] || THEMES[0];
+        return {
+          english: `${style.prefix} Oh, "${matched.en}"! That is a cool ${th.short.toLowerCase()} word! Try saying: "${ex.en}"`,
+          vietnamese: `Ôi "${matched.en}" nghĩa là "${matched.vi}" nè! Mẹo nhớ: ${matched.tip} Bé thử nói: "${ex.vi}"`,
+          praise: "🎯 Dùng từ chuẩn quá!",
+          correction,
+          newWord: `${matched.en} — ${matched.vi}`,
+          quickReplies: [ex.en, "Tell me a joke!", "Next word please!"],
+          sourceMode: modeTag
+        };
+      }
+
+      // Varied, encouraging theme-based fallback
+      const w = pickFreshWord(VOCAB_LIST);
       const s0 = buildSentences(w)[0];
       return {
-        english: `${style.prefix} Nice sentence, ${l.name}! Let's practice one fun daily phrase: "${s0.en}"`,
+        english: `${style.prefix} Nice try, ${l.name}! Let's practice one fun daily sentence: "${s0.en}"`,
         vietnamese: `Câu hay lắm ${l.name} ơi! Cùng Sunny luyện thêm câu giao tiếp vui: "${s0.vi}"`,
         praise: "⭐ Cộng điểm dũng cảm!",
-        correction: "",
+        correction,
         newWord: `${w.en} — ${w.vi}`,
-        quickReplies: [s0.en, "Another word please!", "Let's play a quiz!"],
-        sourceMode: "offline"
+        quickReplies: [s0.en, "Another word please!", "Tell me a joke!"],
+        sourceMode: modeTag
       };
     }
 
@@ -3921,10 +4441,11 @@ REPLIES: <3 short English follow-up replies separated by | >`;
         ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-extrabold">🌐 Tra cứu Web</span>`
         : replyObj.sourceMode === "online"
           ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">✨ AI Trực tuyến</span>`
-          : replyObj.sourceMode === "offline"
-            ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-extrabold">🤖 Ngoại tuyến</span>`
-            : "";
-
+          : replyObj.sourceMode === "local"
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">☀️ Gia sư Sunny</span>`
+            : replyObj.sourceMode === "offline"
+              ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-extrabold">🤖 Ngoại tuyến</span>`
+              : "";
       const sourcesHtml = (Array.isArray(replyObj.sources) && replyObj.sources.length)
         ? `<div class="pt-1 flex flex-wrap gap-1.5 items-center">
             <span class="text-[10px] font-extrabold text-slate-500">Nguồn:</span>
@@ -5856,55 +6377,85 @@ REPLIES: <3 short English follow-up replies separated by | >`;
       document.getElementById("closeMobileCompatBtn").addEventListener("click", () => document.getElementById("mobileCompatBanner").classList.add("hidden"));
       document.getElementById("copyAppLinkBtn").addEventListener("click", () => { copyTextSafe(location.href); showToast("Đã chép liên kết — hãy dán vào Safari/Chrome!", "📋"); });
       document.getElementById("openVoiceDiagFromBannerBtn").addEventListener("click", () => document.getElementById("openSettingsBtn").click());
+      const openChromeBtn = document.getElementById("openInChromeBtn");
+      if (openChromeBtn) {
+        openChromeBtn.addEventListener("click", (e) => {
+          if (!isAndroidDevice()) { e.preventDefault(); copyTextSafe(location.href); showToast("Đã chép link — hãy dán vào Safari/Chrome!", "📋"); }
+          else showToast("Đang chuyển sang Chrome...", "🚀");
+        });
+      }
+      const studioCopyBtn = document.getElementById("studioCopyLinkBtn");
+      if (studioCopyBtn) studioCopyBtn.addEventListener("click", () => { copyTextSafe(location.href); showToast("Đã chép link — hãy dán vào Safari/Chrome!", "📋"); });
+      const studioOpenChrome = document.getElementById("studioOpenChromeBtn");
+      if (studioOpenChrome) {
+        studioOpenChrome.addEventListener("click", (e) => {
+          if (!isAndroidDevice()) { e.preventDefault(); copyTextSafe(location.href); showToast("Đã chép link — hãy dán vào Safari/Chrome!", "📋"); }
+        });
+      }
 
-      // Chat controls
-      document.getElementById("chatSendBtn").addEventListener("click", () => handleChatSend(document.getElementById("chatInput").value));
-      document.getElementById("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") handleChatSend(e.target.value); });
-      document.getElementById("toggleHintBtn").addEventListener("click", () => {
-        state.showHint = !state.showHint;
-        saveProgress(); updateHeaderAndProgressUI();
-        document.querySelectorAll(".chat-vi-hint").forEach(el => el.classList.toggle("hidden", !state.showHint));
-      });
-      document.getElementById("resetChatBtn").addEventListener("click", () => resetChatConversation(false));
-      document.getElementById("clearChatTargetBtn").addEventListener("click", () => { state.chatTargetWordId = null; resetChatConversation(false); });
-      document.getElementById("chatModeBadge").addEventListener("click", () => probeOnlineAi(true));
-      document.getElementById("noticeRetryAiBtn").addEventListener("click", () => probeOnlineAi(true));
-      document.getElementById("noticeOpenKeyBtn").addEventListener("click", () => document.getElementById("openSettingsBtn").click());
-      document.getElementById("toggleWebSearchBtn").addEventListener("click", () => {
-        if (!state.isOnline) return showToast("Cần kết nối Internet để bật tra cứu Web!", "📡");
-        state.webSearchEnabled = !state.webSearchEnabled;
-        updateOnlineUi();
-        showToast(state.webSearchEnabled ? "Đã bật tra cứu kiến thức thực tế trên Internet!" : "Đã tắt tra cứu Web (dùng hội thoại giao tiếp nhanh).", "🌐");
-      });
-
-      // Live browser online/offline listeners
+      // Online / Offline network listeners
       window.addEventListener("online", () => {
         state.isOnline = true;
         state.onlineAiStatus = "ready";
         state.lastAiError = "";
         updateOnlineUi();
-        showToast("Đã có kết nối Internet! Sunny AI trực tuyến đã sẵn sàng!", "🟢", 3200);
+        showToast("Đã có kết nối Internet trở lại!", "🌐");
       });
       window.addEventListener("offline", () => {
         state.isOnline = false;
         state.onlineAiStatus = "offline";
-        state.webSearchEnabled = false;
         updateOnlineUi();
-        showToast("Mất kết nối Internet — Sunny tạm chuyển sang chế độ ngoại tuyến thông minh.", "📡", 3500);
+        showToast("Mất kết nối mạng — Sunny tạm chuyển sang ngoại tuyến.", "📡");
       });
 
-      // Chat microphone controls (inside bindEvents)
+      // Chat controls
+      document.getElementById("chatSendBtn").addEventListener("click", () => {
+        const inp = document.getElementById("chatInput");
+        if (inp) handleChatSend(inp.value);
+      });
+      document.getElementById("chatInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          handleChatSend(e.target.value);
+        }
+      });
+      document.getElementById("toggleWebSearchBtn").addEventListener("click", () => {
+        if (!state.isOnline) {
+          showToast("Cần kết nối Internet để bật tra cứu Web!", "📡");
+          return;
+        }
+        state.webSearchEnabled = !state.webSearchEnabled;
+        updateOnlineUi();
+        showToast(state.webSearchEnabled ? "Đã bật tra cứu kiến thức Web!" : "Đã tắt tra cứu Web.", "🌐");
+      });
+      document.getElementById("toggleHintBtn").addEventListener("click", () => {
+        state.showHint = !state.showHint;
+        saveProgress();
+        updateHeaderAndProgressUI();
+        document.querySelectorAll(".chat-vi-hint").forEach(el => el.classList.toggle("hidden", !state.showHint));
+      });
+      document.getElementById("resetChatBtn").addEventListener("click", () => {
+        resetChatConversation(false);
+        showToast("Đã bắt đầu cuộc trò chuyện mới!", "🔄");
+      });
+      document.getElementById("clearChatTargetBtn").addEventListener("click", () => {
+        state.chatTargetWordId = null;
+        resetChatConversation(false);
+      });
+      document.getElementById("chatModeBadge").addEventListener("click", () => probeOnlineAi(true));
+      document.getElementById("noticeRetryAiBtn").addEventListener("click", () => probeOnlineAi(true));
+      document.getElementById("noticeOpenKeyBtn").addEventListener("click", () => document.getElementById("openSettingsBtn").click());
+
+      // Chat Microphone toggle
       let chatListening = false;
-      const stopChatMicUI = (resetMascot = true) => {
+      function stopChatMicUI(resetMascot = true) {
         chatListening = false;
         const micBtn = document.getElementById("chatMicBtn");
         const statusBar = document.getElementById("chatMicStatus");
-        const liveText = document.getElementById("chatMicLiveText");
         if (micBtn) micBtn.classList.remove("mic-recording");
         if (statusBar) statusBar.classList.add("hidden");
-        if (liveText) liveText.textContent = "Đang nghe bé nói tiếng Anh... Chạm lại Micro để dừng";
         if (resetMascot) setMascotState("idle");
-      };
+      }
       document.getElementById("chatMicBtn").addEventListener("click", () => {
         const micBtn = document.getElementById("chatMicBtn");
         const statusBar = document.getElementById("chatMicStatus");
@@ -5929,7 +6480,12 @@ REPLIES: <3 short English follow-up replies separated by | >`;
           },
           onError: (msg) => {
             stopChatMicUI(true);
-            showToast(msg, "⚠️", 3500);
+            showToast(msg, "⚠️", 3800);
+            if (/ứng dụng|chưa hỗ trợ|quyền Micro/i.test(msg)) {
+              showCompatBannerMessage(msg);
+            }
+            const inp = document.getElementById("chatInput");
+            if (inp) inp.focus();
           },
           onEnd: () => {
             if (chatListening) stopChatMicUI(true);
@@ -6032,8 +6588,10 @@ REPLIES: <3 short English follow-up replies separated by | >`;
         const hint = document.getElementById("studioMicHint");
         const wave = document.getElementById("studioWaveBox");
         const evalBox = document.getElementById("studioEvalBox");
+        const fbBox = document.getElementById("studioMicFallbackBox");
         if (studioListening) { stopRecognition(); studioListening = false; micBtn.classList.remove("mic-recording"); wave.classList.add("hidden"); return; }
         const target = getStudioCurrentTarget();
+        if (fbBox) fbBox.classList.add("hidden");
         studioListening = true;
         micBtn.classList.add("mic-recording");
         wave.classList.remove("hidden");
@@ -6066,6 +6624,9 @@ REPLIES: <3 short English follow-up replies separated by | >`;
           onError: (m) => {
             studioListening = false; micBtn.classList.remove("mic-recording"); wave.classList.add("hidden");
             hint.textContent = m;
+            if (/ứng dụng|chưa hỗ trợ|quyền Micro/i.test(m)) {
+              showStudioMicFallback(m);
+            }
           },
           onEnd: () => {
             studioListening = false; micBtn.classList.remove("mic-recording"); wave.classList.add("hidden");
