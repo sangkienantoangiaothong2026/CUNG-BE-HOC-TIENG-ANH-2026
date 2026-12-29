@@ -264,7 +264,7 @@
       <div class="flex items-center justify-between gap-2">
         <!-- Brand + Mascot Sunny -->
         <div class="flex items-center gap-2 min-w-0">
-          <div id="mascotWrap" class="w-10 h-10 sm:w-12 sm:h-12 shrink-0 mascot-idle cursor-pointer" title="Chạm vào Sunny để nghe lời chào!">
+          <div id="mascotWrap" class="w-9 h-9 sm:w-12 sm:h-12 shrink-0 mascot-idle cursor-pointer" title="Chạm vào Sunny để nghe lời chào!">
             <svg id="sunnyMascotSvg" viewBox="0 0 100 100" class="w-full h-full drop-shadow-sm" aria-label="Sunny mascot">
               <g class="sun-rays" fill="#FBBF24">
                 <path d="M50 4 L56 16 L44 16 Z"/>
@@ -290,7 +290,10 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <h1 class="font-display text-base sm:text-xl font-extrabold leading-tight bg-gradient-to-r from-amber-600 via-orange-500 to-sky-600 bg-clip-text text-transparent truncate">Sunny English Buddy</h1>
+            <h1 class="font-display text-base sm:text-xl font-extrabold leading-tight bg-gradient-to-r from-amber-600 via-orange-500 to-sky-600 bg-clip-text text-transparent truncate">
+              <span class="sm:hidden">Sunny English</span>
+              <span class="hidden sm:inline">Sunny English Buddy</span>
+            </h1>
             <p id="mascotStatusText" class="hidden sm:block text-[11px] font-bold text-slate-600 truncate">Gia sư AI 1.000 từ giao tiếp cho bé</p>
           </div>
         </div>
@@ -310,7 +313,7 @@
             <span id="hdrStars">0</span>
             <span class="hidden sm:inline text-amber-700 font-bold">• Sổ từ</span>
           </button>
-          <button id="fontSizeToggleBtn" type="button" class="btn-bubbly btn-compact h-9 sm:h-10 px-2 sm:px-2.5 rounded-xl sm:rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-sky-900 text-xs font-extrabold flex items-center gap-1 whitespace-nowrap" title="Đổi cỡ chữ (Vừa / Lớn / Rất lớn)">
+          <button id="fontSizeToggleBtn" type="button" class="hidden sm:flex btn-bubbly btn-compact h-9 sm:h-10 px-2 sm:px-2.5 rounded-xl sm:rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-sky-900 text-xs font-extrabold items-center gap-1 whitespace-nowrap" title="Đổi cỡ chữ (Vừa / Lớn / Rất lớn)">
             <span id="fontSizeToggleIcon">A+</span>
             <span id="fontSizeToggleLabel" class="hidden sm:inline">Lớn</span>
           </button>
@@ -318,13 +321,13 @@
         </div>
       </div>
 
-      <!-- Account & Learner Personalization Bar (Single compact row on mobile) -->
-      <div id="learnerAccountBar" class="mt-1.5 bg-white/95 border border-amber-200 sm:border-2 rounded-xl sm:rounded-2xl px-2 sm:px-3 py-1 sm:py-1.5 shadow-sm flex items-center justify-between gap-1.5 sm:gap-2">
-        <button id="openProfileQuickBtn" type="button" class="flex items-center gap-1.5 sm:gap-2 min-w-0 text-left group">
+      <!-- Account & Learner Personalization Bar (Clean & uncluttered on mobile) -->
+      <div id="learnerAccountBar" class="mt-1.5 bg-white/95 border border-amber-200 sm:border-2 rounded-xl sm:rounded-2xl px-2.5 sm:px-3 py-1.5 shadow-sm flex items-center justify-between gap-2">
+        <button id="openProfileQuickBtn" type="button" class="flex items-center gap-2 min-w-0 text-left group">
           <span id="hdrLearnerAvatar" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-amber-200 to-sky-200 border border-amber-300 sm:border-2 flex items-center justify-center text-lg sm:text-2xl shrink-0 group-hover:scale-105 transition">🐻</span>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span class="text-xs sm:text-sm font-extrabold text-slate-800 truncate max-w-[130px] sm:max-w-[260px]"><span class="hidden sm:inline">Xin chào, </span><span id="hdrLearnerName">Bé Yêu</span><span class="hidden sm:inline">!</span></span>
+              <span class="text-xs sm:text-sm font-extrabold text-slate-800 truncate max-w-[145px] sm:max-w-[260px]"><span class="hidden sm:inline">Xin chào, </span><span id="hdrLearnerName">Bé Yêu</span><span class="hidden sm:inline">!</span></span>
               <span id="hdrCloudBadge" class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 whitespace-nowrap">🟡 Chế độ khách</span>
             </div>
             <div class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-slate-500 leading-none mt-0.5">
@@ -334,19 +337,19 @@
             </div>
           </div>
         </button>
-        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          <button id="openPersonalizeBtn" type="button" class="relative btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 text-indigo-800 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 whitespace-nowrap" title="Cá nhân hóa hồ sơ bé">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="openPersonalizeBtn" type="button" class="hidden sm:flex relative btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 text-indigo-800 text-[11px] sm:text-xs font-extrabold items-center gap-1 whitespace-nowrap" title="Cá nhân hóa hồ sơ bé">
             <span>🎨</span>
             <span class="hidden sm:inline">Cá nhân hóa</span>
             <span id="personalizeDot" class="w-2 h-2 rounded-full bg-rose-500 dot-pulse"></span>
           </button>
-          <button id="openSwitchLearnerBtn" type="button" class="btn-bubbly btn-compact px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] sm:text-xs font-extrabold whitespace-nowrap" title="Đổi hồ sơ bé">🔄<span class="hidden sm:inline"> Đổi bé</span></button>
-          <button id="openAdminBtn" type="button" class="relative btn-bubbly btn-compact px-2 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-900 text-amber-200 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 whitespace-nowrap" title="Quản trị tài khoản">
+          <button id="openSwitchLearnerBtn" type="button" class="btn-bubbly btn-compact px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] sm:text-xs font-extrabold whitespace-nowrap" title="Đổi hồ sơ bé">🔄 Đổi bé</button>
+          <button id="openAdminBtn" type="button" class="hidden sm:flex relative btn-bubbly btn-compact px-2 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-900 text-amber-200 text-[11px] sm:text-xs font-extrabold items-center gap-1 whitespace-nowrap" title="Quản trị tài khoản">
             <span>🛡️</span>
             <span class="hidden sm:inline">Quản trị</span>
             <span id="hdrAdminPendingBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center border border-white shadow">0</span>
           </button>
-          <button id="openAccountBtn" type="button" class="btn-bubbly btn-compact px-2 sm:px-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-amber-950 text-[11px] sm:text-xs font-extrabold whitespace-nowrap" title="Đăng nhập / Tài khoản">🔐<span class="hidden sm:inline"> Đăng nhập</span></button>
+          <button id="openAccountBtn" type="button" class="btn-bubbly btn-compact px-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-amber-950 text-[11px] sm:text-xs font-extrabold whitespace-nowrap" title="Đăng nhập / Tài khoản">🔐<span class="hidden sm:inline"> Đăng nhập</span></button>
         </div>
       </div>
 
@@ -355,17 +358,20 @@
         <span class="px-2.5 py-0.5 rounded-full bg-white/80 border border-slate-200">Phím tắt Phòng phát âm: <b>R</b> Nghe • <b>S</b> Chậm • <b>L</b> Lặp 3x • <b>M</b> Micro • <b>←/→</b> Chuyển từ</span>
       </div>
 
-      <!-- Mobile In-App Browser / HTTPS Compatibility Banner (Compact & dismissible) -->
-      <div id="mobileCompatBanner" class="hidden mt-1.5 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1.5 shadow-sm items-center justify-between gap-2 text-[11px] font-bold text-amber-950">
-        <div class="flex items-center gap-1.5 min-w-0">
-          <span class="text-sm shrink-0">📱</span>
-          <span id="mobileCompatText" class="leading-tight break-words"></span>
+      <!-- Mobile In-App Browser / HTTPS Compatibility Banner (2 clean rows on mobile, no overlap) -->
+      <div id="mobileCompatBanner" class="hidden mt-1.5 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-2 shadow-sm flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-bold text-amber-950">
+        <div class="flex items-start sm:items-center justify-between gap-2 min-w-0 w-full sm:w-auto">
+          <div class="flex items-start sm:items-center gap-1.5 min-w-0">
+            <span class="text-sm shrink-0 mt-0.5 sm:mt-0">📱</span>
+            <span id="mobileCompatText" class="leading-snug break-words"></span>
+          </div>
+          <button id="closeMobileCompatBtn" type="button" class="sm:hidden w-6 h-6 rounded-full bg-white/90 border border-amber-200 text-amber-700 text-xs font-extrabold flex items-center justify-center shrink-0" aria-label="Đóng thông báo">✕</button>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <a id="openInChromeBtn" href="#" class="hidden px-2 py-1 rounded-lg bg-emerald-500 border border-emerald-600 text-white text-[10px] font-extrabold whitespace-nowrap">🚀 Chrome</a>
-          <button id="copyAppLinkBtn" type="button" class="hidden btn-compact px-2 rounded-lg bg-amber-300 border border-amber-500 text-amber-950 text-[10px] font-extrabold whitespace-nowrap" title="Chép liên kết">📋</button>
-          <button id="openVoiceDiagFromBannerBtn" type="button" class="btn-compact px-2 rounded-lg bg-white border border-amber-300 text-amber-900 text-[10px] font-extrabold whitespace-nowrap" title="Kiểm tra Loa &amp; Mic">🩺</button>
-          <button id="closeMobileCompatBtn" type="button" class="w-7 h-7 rounded-full bg-white/90 border border-amber-200 text-amber-700 text-xs font-extrabold flex items-center justify-center shrink-0" aria-label="Đóng thông báo">✕</button>
+        <div class="flex items-center justify-end gap-1.5 shrink-0 w-full sm:w-auto">
+          <a id="openInChromeBtn" href="#" class="hidden px-2.5 py-1 rounded-lg bg-emerald-500 border border-emerald-600 text-white text-[11px] font-extrabold whitespace-nowrap">🚀 Mở Chrome</a>
+          <button id="copyAppLinkBtn" type="button" class="hidden btn-compact px-2 rounded-lg bg-amber-300 border border-amber-500 text-amber-950 text-[11px] font-extrabold whitespace-nowrap" title="Chép liên kết">📋 Chép link</button>
+          <button id="openVoiceDiagFromBannerBtn" type="button" class="btn-compact px-2 rounded-lg bg-white border border-amber-300 text-amber-900 text-[11px] font-extrabold whitespace-nowrap" title="Kiểm tra Loa &amp; Mic">🩺 Kiểm tra</button>
+          <button id="closeMobileCompatBtnDesktop" type="button" class="hidden sm:flex w-7 h-7 rounded-full bg-white/90 border border-amber-200 text-amber-700 text-xs font-extrabold items-center justify-center shrink-0" aria-label="Đóng thông báo" onclick="document.getElementById('closeMobileCompatBtn')?.click()">✕</button>
         </div>
       </div>
     </div>
