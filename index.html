@@ -5425,12 +5425,37 @@ REPLIES: <3 short English follow-up replies separated by | >`;
             <div class="text-4xl">🔐</div>
             <h4 class="font-display text-lg font-extrabold text-slate-900">${hasPin ? "Nhập Mã PIN Quản trị" : "Tạo Mã PIN Quản trị lần đầu"}</h4>
             <p class="text-xs font-bold text-slate-600">${hasPin ? "Nhập mã PIN để mở bảng quản lý tài khoản." : "Đặt mã PIN (4–8 ký tự) để bảo vệ khu vực Quản trị."}</p>
-            <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Nhập mã PIN..." class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-300 text-center text-base font-extrabold" />
+            <div class="relative flex items-center">
+              <input id="adminPinInput" type="password" autocomplete="off" maxlength="16" placeholder="Nhập mã PIN..." class="w-full pl-4 pr-11 py-2.5 rounded-2xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none text-center text-base font-extrabold bg-white" />
+              <button type="button" id="adminPinToggleEyeBtn" class="absolute right-2.5 w-8 h-8 rounded-full hover:bg-slate-100 text-base flex items-center justify-center" title="Hiện/Ẩn mã PIN">👁️</button>
+            </div>
+            <div id="adminPinError" class="hidden text-xs font-extrabold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-1.5"></div>
             <button type="button" id="adminPinSubmitBtn" class="btn-bubbly w-full py-2.5 rounded-2xl bg-slate-900 text-amber-200 text-xs font-extrabold">${hasPin ? "Mở khóa Quản trị" : "Lưu PIN &amp; Vào Quản trị"}</button>
+            ${hasPin ? `<button type="button" id="adminPinResetBtn" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 underline pt-1">Quên mã PIN? Đặt lại mã mới</button>` : ""}
           </div>`;
-        document.getElementById("adminPinSubmitBtn")?.addEventListener("click", async () => {
-          const pin = (document.getElementById("adminPinInput").value || "").trim();
-          if (pin.length < 4) return showToast("Mã PIN cần ít nhất 4 ký tự!", "⚠️");
+
+        const pinInput = document.getElementById("adminPinInput");
+        const pinErr = document.getElementById("adminPinError");
+        const showPinErr = (msg) => {
+          if (pinErr) { pinErr.textContent = msg; pinErr.classList.remove("hidden"); }
+          showToast(msg, "⚠️");
+        };
+
+        // Tự động focus vào ô nhập mã PIN khi mở modal
+        setTimeout(() => { try { pinInput?.focus(); } catch {} }, 60);
+
+        // Nút hiện/ẩn mã PIN
+        document.getElementById("adminPinToggleEyeBtn")?.addEventListener("click", () => {
+          if (!pinInput) return;
+          pinInput.type = pinInput.type === "password" ? "text" : "password";
+          pinInput.focus();
+        });
+
+        // Xử lý xác nhận / tạo mã PIN
+        const submitAdminPin = async () => {
+          const pin = (pinInput?.value || "").trim();
+          if (pin.length < 4) return showPinErr("Mã PIN cần ít nhất 4 ký tự!");
+          if (pinErr) pinErr.classList.add("hidden");
           const h = await sha256Safe(pin);
           if (!adminState.pinHash) {
             adminState.pinHash = h;
@@ -5442,8 +5467,22 @@ REPLIES: <3 short English follow-up replies separated by | >`;
             adminState.unlocked = true;
             renderAdminModal();
           } else {
-            showToast("Mã PIN chưa đúng!", "❌");
+            showPinErr("Mã PIN chưa đúng! Bạn kiểm tra lại hoặc bấm 'Quên mã PIN'.");
           }
+        };
+
+        document.getElementById("adminPinSubmitBtn")?.addEventListener("click", submitAdminPin);
+        pinInput?.addEventListener("keydown", e => {
+          if (e.key === "Enter") { e.preventDefault(); submitAdminPin(); }
+        });
+
+        // Đặt lại mã PIN nếu quên
+        document.getElementById("adminPinResetBtn")?.addEventListener("click", () => {
+          adminState.pinHash = null;
+          adminState.unlocked = false;
+          saveAdmin();
+          showToast("Đã đặt lại mã PIN. Bạn hãy tạo mã PIN mới nhé!", "🔄");
+          renderAdminModal();
         });
         return;
       }
