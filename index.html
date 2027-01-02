@@ -432,6 +432,13 @@
           </select>
           <button id="btnTestVoice" type="button" class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs shrink-0">🔊 Nghe thử</button>
         </div>
+        <label class="text-xs font-bold text-slate-600 block pt-2">🔤 Cỡ chữ trong ứng dụng</label>
+        <select id="settingFontSizeSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-slate-50">
+          <option value="sm">Nhỏ (90%)</option>
+          <option value="md">Vừa — Mặc định (100%)</option>
+          <option value="lg">Lớn (112%)</option>
+          <option value="xl">Rất lớn (125%)</option>
+        </select>
       </div>
 
       <button id="btnSaveSettings" class="w-full py-2.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm">💾 Lưu cài đặt</button>
@@ -552,6 +559,7 @@
       adminPin: '1234',
       voiceAccent: 'en-US',
       voicePreset: 'default',
+      fontSize: 'md',
       activeProfileId: 'p_default',
       profiles: [
         { id: 'p_default', name: 'Bé Yêu', password: '1234', ageGroup: '6-8', note: 'Hồ sơ mặc định', approved: true, stars: 5, mastered: [], storiesRead: [], avatar: 'baby', customAvatar: '', unlockedAvatars: ['baby'] },
@@ -574,6 +582,10 @@
     }
 
     let appState = loadState();
+    function applyFontSize(size = 'md') {
+      const map = { sm: '14.5px', md: '16px', lg: '18px', xl: '20px' };
+      document.documentElement.style.fontSize = map[size] || map.md;
+    }
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
     }
@@ -1546,6 +1558,7 @@
     // 11. EVENT LISTENERS INIT
     // =========================================================
     window.addEventListener('DOMContentLoaded', () => {
+      applyFontSize(appState.fontSize || 'md');
       updateHeaderUI();
       resetChat();
       renderFlashcard();
@@ -1745,7 +1758,24 @@
       document.getElementById('btnOpenSettings').addEventListener('click', () => {
         document.getElementById('settingAccentSelect').value = appState.voiceAccent || 'en-US';
         document.getElementById('settingVoiceSelect').value = appState.voicePreset || 'default';
+        document.getElementById('settingFontSizeSelect').value = appState.fontSize || 'md';
         openModal('settingsModal');
+      });
+      document.getElementById('settingFontSizeSelect').addEventListener('change', e => {
+        applyFontSize(e.target.value);
+      });
+      document.getElementById('btnTestVoice').addEventListener('click', () => {
+        appState.voiceAccent = document.getElementById('settingAccentSelect').value;
+        appState.voicePreset = document.getElementById('settingVoiceSelect').value;
+        speakEn('Hello! I am Sunny, your English buddy!');
+      });
+      document.getElementById('btnSaveSettings').addEventListener('click', () => {
+        appState.voiceAccent = document.getElementById('settingAccentSelect').value;
+        appState.voicePreset = document.getElementById('settingVoiceSelect').value;
+        appState.fontSize = document.getElementById('settingFontSizeSelect').value;
+        applyFontSize(appState.fontSize);
+        saveState(); closeModal('settingsModal');
+        showToast(`✅ Đã lưu cài đặt (${appState.voiceAccent === 'en-GB' ? 'Anh - Anh 🇬🇧' : 'Anh - Mỹ 🇺🇸'})!`);
       });
       document.getElementById('btnTestVoice').addEventListener('click', () => {
         appState.voiceAccent = document.getElementById('settingAccentSelect').value;
